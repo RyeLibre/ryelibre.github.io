@@ -1046,7 +1046,7 @@ const PROJECTS = [
     "description": "Photo exhibition by Hkun Li. 29th June – 31st July 2012, opening night 29th June, 7pm.",
     "link": "",
     "image": "images/life-on-the-front-line-hkun-li-docartsasia.jpg",
-    "images": ["images/pool/life-on-the-front-line-crowd.jpg", "images/pool/life-on-the-front-line-necklace.jpg"],
+    "images": ["images/pool/life-on-the-front-line-crowd.jpg", "images/pool/life-on-the-front-line-necklace.jpg", "images/pool/life-on-the-front-line-soldier-with-photo.jpg"],
     "location": "Chiang Mai",
     "place": "DocArtsAsia",
     "featured": false
