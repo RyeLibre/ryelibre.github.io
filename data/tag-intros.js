@@ -22,7 +22,7 @@ const TAG_INTROS = {
     "Design here means the practical craft of making things usable and legible — interfaces, layouts, objects, and systems.\n\nExpect sketches, prototypes, and finished work spanning digital products, print, and physical design, along with notes on the process behind each.\n\n*Replace this intro with your own description of the Design category.*",
 
   "Photography":
-    "A photograph is a small argument about what's worth looking at.\n\nThis tag collects photo series and single images — portraits, landscapes, and documentary work — shot across different projects and places over the years.\n\n*Replace this intro with your own description of the Photography category.*",
+    "Still photography gives opportunity to explore & complete stories totally independently",
 
   "Films":
     "Moving image work, from short documentaries to experimental clips and zine-adjacent films.\n\nPosts here include finished films, behind-the-scenes notes, and the occasional unfinished cut worth sharing anyway.\n\n*Replace this intro with your own description of the Films category.*",
