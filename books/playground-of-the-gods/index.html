@@ -111,10 +111,10 @@
   function next() { if (pf.getCurrentPageIndex() === 0) centre(1); pf.flipNext(); }
   function prev() { var n = pf.getPageCount(), i = pf.getCurrentPageIndex(); if (i >= n - 1 && n % 2 === 0) centre(n - 3); pf.flipPrev(); }
   // The book waits, closed on its cover, until the first click, swipe or key press opens it.
-  // A click or swipe on the cover slides the book to the middle as it opens (and back if you let go).
+  // Once the cover is really turning (not just its corner curling under the mouse), slide the book to the middle.
   function onState(e) {
-    if (e.data === 'read') centre();
-    else if (pf.getCurrentPageIndex() === 0) centre(1);
+    if (e.data === 'flipping' && pf.getCurrentPageIndex() === 0) centre(1);
+    else if (e.data === 'read') centre();
   }
   pf.on('changeState', onState);
 
