@@ -771,11 +771,11 @@ const PROJECTS = [
     "title": "International Photography Awards",
     "categories": ["Juror", "Judge", "Photography"],
     "date": "2022-01-01",
-    "description": "Juror for the International Photography Awards (IPA).",
+    "description": "Official juror for the International Photography Awards (IPA): 2019, 2022 and 2024.",
     "link": "https://www.photoawards.com/",
     "image": "images/pool/ipa-logo-full.png",
     "imageFit": "contain",
-    "images": ["images/pool/ipa-juror-badge-2022.webp", "images/pool/ipa-juror-badge-2024.jpg"],
+    "images": ["images/pool/ipa-juror-badge-2019.png", "images/pool/ipa-juror-badge-2022.webp", "images/pool/ipa-juror-badge-2024.jpg"],
     "location": "",
     "place": "",
     "featured": true
