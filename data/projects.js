@@ -24,7 +24,7 @@
 const PROJECTS = [
   {
     "id": "playground-of-the-gods",
-    "title": "Playground of the Gods",
+    "title": "Kamui Mintara - Play grounds of Gods",
     "categories": [
       "Photography",
       "Books",
