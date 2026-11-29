@@ -1797,5 +1797,19 @@ const PROJECTS = [
     "location": "Chiang Mai",
     "place": "Doc Arts Asia Wualai",
     "featured": false
+  },
+  {
+    "id": "pri-the-world-myanmar-ethnic-minorities",
+    "title": "Myanmar's Fraught Relationship With its Ethnic Minorities — PRI's The World",
+    "categories": ["Tearsheets", "Kachin"],
+    "date": "2011-11-30",
+    "description": "PRI's The World (from the BBC, PRI and WGBH), a homepage feature on Myanmar's ethnic minorities, illustrated with a photo by Ryan Libre: a woman waters a field near the Je Yang Hka camp for internally displaced people in Kachin State.",
+    "link": "https://theworld.org/stories/2011/11/30/myanmars-fraught-relationship-its-ethnic-minorities",
+    "image": "images/tearsheets/pri-the-world-myanmars-fraught-relationship.jpg",
+    "imageFit": "contain",
+    "images": [],
+    "location": "",
+    "place": "",
+    "featured": false
   }
 ];
