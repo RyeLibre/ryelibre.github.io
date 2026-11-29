@@ -37,8 +37,8 @@ const PROJECTS = [
     "image": "images/playground-of-the-gods.jpg",
     "images": ["images/kamui-mintara-fuji-photo-salon.jpg"],
     "embed": "books/playground-of-the-gods/index.html",
-    "location": "",
-    "place": "",
+    "location": "Sapporo",
+    "place": "Fuji Photo Salon",
     "featured": true
   },
   {
