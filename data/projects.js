@@ -1770,5 +1770,19 @@ const PROJECTS = [
     "location": "",
     "place": "",
     "featured": false
+  },
+  {
+    "id": "border-korea-yusuke-hishida",
+    "title": "Border / Korea — Yusuke Hishida",
+    "categories": ["Curation", "Exhibitions", "CNX"],
+    "date": "2012-05-01",
+    "description": "*Border / Korea*: how far can one line on a map change a life? A photo exhibition by Yusuke Hishida at the Documentary Arts Asia Center, Chiang Mai, 1st–31st May 2012. 'First Saturday' evening view on 5th May, 7pm.",
+    "link": "",
+    "image": "images/border-korea-yusuke-hishida-poster.jpg",
+    "imageFit": "contain",
+    "images": [],
+    "location": "Chiang Mai",
+    "place": "Documentary Arts Asia Center",
+    "featured": false
   }
 ];
