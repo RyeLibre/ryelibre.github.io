@@ -766,11 +766,7 @@ document.addEventListener("DOMContentLoaded", () => {
     timer = setTimeout(() => { clicks = 0; }, 700);
     if (clicks >= 3) {
       clicks = 0;
-      try {
-        if (isOwner()) localStorage.removeItem("portfolio.owner");
-        else localStorage.setItem("portfolio.owner", "1");
-      } catch {}
-      location.reload();
+      if (window.openLogin) window.openLogin();
     }
   });
 });

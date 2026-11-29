@@ -261,6 +261,84 @@
     dlg.showModal();
   }
 
+  // ---- log in / log out ----
+  // GitHub Pages has no server, so the GitHub key is the login: it's checked with GitHub, and only a key that
+  // can write to this site's repository turns on the editing tools. Nothing is stored anywhere but this browser.
+  function ensureLogin() {
+    let dlg = document.getElementById("login-dialog");
+    if (dlg) return dlg;
+    dlg = document.createElement("dialog");
+    dlg.id = "login-dialog";
+    dlg.className = "dialog";
+    dlg.innerHTML =
+      '<form class="dialog-form" method="dialog" id="login-form">' +
+      "<h3>Log in</h3>" +
+      '<p class="section-hint">Paste your GitHub access key. It is checked with GitHub — only a key that can change this site logs you in. ' +
+      "It stays in this browser and is only ever sent to GitHub.</p>" +
+      '<label for="login-token">GitHub access key</label>' +
+      '<input id="login-token" type="password" autocomplete="current-password" spellcheck="false" placeholder="github_pat_…">' +
+      '<p class="section-hint">No key yet? <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Create one on GitHub</a> — ' +
+      "choose <strong>Only select repositories</strong> → <strong>" + DEFAULT_REPO.split("/")[1] + "</strong>, set <strong>Contents</strong> to <strong>Read and write</strong>, and pick an expiry.</p>" +
+      '<p id="login-status" class="section-hint" role="status"></p>' +
+      '<div class="dialog-actions">' +
+      '<button type="button" class="btn-secondary" data-close-dialog>Cancel</button>' +
+      '<button type="submit" class="btn-primary" id="login-go">Log in</button>' +
+      "</div></form>";
+    document.body.appendChild(dlg);
+    const $ = (id) => dlg.querySelector("#" + id);
+    dlg.querySelector("[data-close-dialog]").addEventListener("click", () => dlg.close());
+    $("login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const tok = $("login-token").value.trim();
+      if (!tok) { $("login-status").textContent = "Paste your key first."; return; }
+      $("login-status").textContent = "Checking with GitHub…";
+      $("login-go").disabled = true;
+      try {
+        const res = await fetch("https://api.github.com/repos/" + getRepo(), {
+          headers: { Authorization: "Bearer " + tok, Accept: "application/vnd.github+json" },
+        });
+        if (res.status === 401) throw new Error("GitHub didn't accept that key — check it was copied in full, and hasn't expired.");
+        if (!res.ok) throw new Error("This key can't see " + getRepo() + " — when creating it, choose that repository.");
+        const repo = await res.json();
+        if (!(repo.permissions && repo.permissions.push)) throw new Error("This key can only read the site. It needs Contents: Read and write.");
+        store(TOKEN_KEY, tok);
+        store("portfolio.owner", "1");
+        $("login-status").textContent = "Logged in.";
+        location.href = location.pathname + location.search.replace(/([?&])owner=1&?/, "$1").replace(/[?&]$/, "") + location.hash;
+      } catch (err) {
+        $("login-status").textContent = err.message || "Couldn't reach GitHub — check your connection.";
+      } finally {
+        $("login-go").disabled = false;
+      }
+    });
+    return dlg;
+  }
+  function openLogin() {
+    if (document.documentElement.classList.contains("owner")) {
+      if (!confirm("Log out? The editing tools switch off and your key is forgotten on this browser.")) return;
+      store("portfolio.owner", "");
+      store(TOKEN_KEY, "");
+      location.reload();
+      return;
+    }
+    const dlg = ensureLogin();
+    dlg.querySelector("#login-token").value = "";
+    dlg.querySelector("#login-status").textContent = "";
+    dlg.showModal();
+    dlg.querySelector("#login-token").focus();
+  }
+  window.openLogin = openLogin;
+  document.addEventListener("DOMContentLoaded", () => {
+    const link = document.getElementById("login-link");
+    const owner = document.documentElement.classList.contains("owner");
+    if (link) {
+      link.textContent = owner ? "Log out" : "Log in";
+      link.addEventListener("click", (e) => { e.preventDefault(); openLogin(); });
+    }
+    // The old ?owner=1 address now opens the log-in box.
+    if (!owner && new URLSearchParams(location.search).get("owner") === "1") openLogin();
+  });
+
   window.publishPostChanges = publishPostChanges;
   window.describePublishChanges = describeChanges;
   window.openPublishSetup = openPublishSetup;
