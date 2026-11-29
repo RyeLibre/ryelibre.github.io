@@ -110,10 +110,13 @@
   // Opening from the cover: slide to the middle while the cover turns.
   function next() { if (pf.getCurrentPageIndex() === 0) centre(1); pf.flipNext(); }
   function prev() { var n = pf.getPageCount(), i = pf.getCurrentPageIndex(); if (i >= n - 1 && n % 2 === 0) centre(n - 3); pf.flipPrev(); }
-  // Start on the closed cover, then open the book by itself unless you get there first.
-  var auto = setTimeout(function () { if (pf.getCurrentPageIndex() === 0) next(); }, 1600);
-  function stopAuto() { clearTimeout(auto); }
-  ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (ev) { window.addEventListener(ev, stopAuto, { capture: true, passive: true }); });
+  // The book waits, closed on its cover, until the first click, swipe or key press opens it.
+  // A click or swipe on the cover slides the book to the middle as it opens (and back if you let go).
+  function onState(e) {
+    if (e.data === 'read') centre();
+    else if (pf.getCurrentPageIndex() === 0) centre(1);
+  }
+  pf.on('changeState', onState);
 
   document.getElementById('prev').onclick = prev;
   document.getElementById('next').onclick = next;
@@ -140,7 +143,7 @@
       pf = new St.PageFlip(el, { width: s.w, height: s.h, size: 'fixed', showCover: true, usePortrait: true,
         drawShadow: true, maxShadowOpacity: 0.55, flippingTime: 850, mobileScrollSupport: false, showPageCorners: true, startPage: at });
       pf.loadFromHTML(fillPages(el));
-      pf.on('flip', update); pf.on('changeOrientation', update); update();
+      pf.on('flip', update); pf.on('changeOrientation', update); pf.on('changeState', onState); update();
     }, 250);
   });
 })();
