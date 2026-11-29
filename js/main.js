@@ -1257,7 +1257,8 @@ function bindDialogs() {
       renderTagList();
       renderProjects();
       renderTagMap();
-      showGeneratedPost(post);
+      if (canPublish()) publishDraftPost(post);
+      else showGeneratedPost(post);
     }
   });
 }
@@ -1268,6 +1269,18 @@ function showGeneratedTags() {
   tagGenerated.hidden = false;
   textarea.focus();
   textarea.select();
+}
+
+function showGeneratedPostText(post) {
+  const textarea = postGenerated.querySelector("textarea");
+  const snippet = { id: post.id, title: post.title, categories: post.categories, date: post.date, description: post.description,
+    link: post.link, image: "", images: [], location: post.location || "", place: post.place || "", featured: !!post.featured };
+  if (post.excerpt) snippet.excerpt = post.excerpt;
+  if (post.stealDetails) snippet.stealDetails = post.stealDetails;
+  if (post.supportDetails) snippet.supportDetails = post.supportDetails;
+  textarea.value = "  " + JSON.stringify(snippet, null, 2).split("\n").join("\n  ") + ",";
+  textarea.hidden = false;
+  postGenerated.hidden = false;
 }
 
 function showGeneratedPost(post) {
@@ -1298,6 +1311,24 @@ function showGeneratedPost(post) {
   textarea.select();
 }
 
+const canPublish = () => !!(window.publishNewPost && window.hasPublishToken && window.hasPublishToken());
+
+// Logged in: a new (draft) post goes straight onto the site. The draft stays in this browser until the
+// site has it (then it's cleared automatically, matched by title).
+function publishDraftPost(post) {
+  const hintEl = document.getElementById("post-generated-hint");
+  const textarea = postGenerated.querySelector("textarea");
+  hintEl.textContent = "Publishing to your site…";
+  textarea.hidden = true;
+  postGenerated.hidden = false;
+  window.publishNewPost(post).then((entry) => {
+    hintEl.innerHTML = `Published — live for everyone in about a minute, at <code>post.html?id=${escapeHtml(entry.id)}</code>. Add photos once it's live (open the post, then Change photo / + Add photo to gallery).`;
+  }).catch((err) => {
+    hintEl.innerHTML = `Couldn't publish (${escapeHtml(err.message || String(err))}). The post is kept in this browser as a draft — or paste this into the <code>PROJECTS</code> array in <code>data/projects.js</code>:`;
+    showGeneratedPostText(post);
+  });
+}
+
 function editSnippet(project) {
   const snippet = {
     id: project.id, title: project.title, categories: project.categories, date: project.date, description: project.description,
@@ -1316,6 +1347,7 @@ function showGeneratedEdit(project) {
   const textarea = postGenerated.querySelector("textarea");
 
   if (state.draftPostIds.has(project.id)) {
+    if (canPublish()) { publishDraftPost(project); return; }
     hintEl.textContent =
       'Saved — this draft post is updated. Use "Export my drafts & photos" whenever you\'re ready to publish everything.';
     textarea.hidden = true;

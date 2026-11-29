@@ -377,6 +377,33 @@
   }
   window.publishPostEdit = publishPostEdit;
 
+  // ---- publishing a new post ----
+  // Adds it at the top of the PROJECTS list with a readable id made from its title (e.g. "my-new-post").
+  async function publishNewPost(post) {
+    const file = await getFile(PROJECTS_PATH);
+    const text = file.text;
+    const existing = new Function(text + "\n;return PROJECTS;")();
+    const base = String(post.title || "post").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "post";
+    let id = base, n = 2;
+    while (existing.some((p) => String(p.id) === id)) id = base + "-" + n++;
+    const entry = {
+      id, title: post.title, categories: post.categories || [], date: post.date || "", description: post.description || "",
+      link: post.link || "", image: "", images: [], location: post.location || "", place: post.place || "", featured: !!post.featured,
+    };
+    for (const k of OPTIONAL) if (post[k]) entry[k] = post[k];
+    const nl = text.includes("\r\n") ? "\r\n" : "\n";
+    const marker = "const PROJECTS = [" + nl;
+    const at = text.indexOf(marker);
+    if (at === -1) throw new Error("Couldn't find the list of posts in data/projects.js.");
+    const block = "  " + JSON.stringify(entry, null, 2).split("\n").join(nl + "  ") + "," + nl;
+    const next = text.slice(0, at + marker.length) + block + text.slice(at + marker.length);
+    assertValid(next, existing.length + 1);
+    await putFile(PROJECTS_PATH, textToBase64(next), "New post: " + entry.title, file.sha);
+    return entry;
+  }
+  window.publishNewPost = publishNewPost;
+
   // Replace a whole text file in the site's repository (e.g. data/featured-order.js).
   async function publishTextFile(path, text, message) {
     let sha;
