@@ -23,6 +23,24 @@
 // of every tag view it belongs to (before the normal newest-first sort).
 const PROJECTS = [
   {
+    "id": "the-cinemas-gaze-on-itself",
+    "title": "The Cinema's Gaze on Itself",
+    "categories": [
+      "Books",
+      "Films",
+      "Curation"
+    ],
+    "date": "2026-11",
+    "description": "A photobook of film stills — cinema turning its camera on itself. Turn the pages below: drag a corner, click a page, or use the arrow keys.",
+    "link": "",
+    "image": "images/the-cinemas-gaze-on-itself.jpg",
+    "images": [],
+    "embed": "books/the-cinemas-gaze-on-itself/index.html",
+    "location": "",
+    "place": "",
+    "featured": false
+  },
+  {
     "id": "playground-of-the-gods",
     "title": "Kamui Mintara - Play grounds of Gods",
     "categories": [
