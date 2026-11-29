@@ -596,21 +596,67 @@ function getCityCoord(key) {
 // featured posts not in the list follow it, newest first.
 const FEATURED_ORDER_KEY = "portfolio.featuredOrder";
 
-function loadFeaturedOrder() {
+// scope "" = All Projects; otherwise a lowercase tag name with its own order.
+function publishedFeaturedOrder(scope) {
+  if (scope && typeof FEATURED_ORDER_BY_TAG !== "undefined") {
+    const k = Object.keys(FEATURED_ORDER_BY_TAG).find((x) => x.toLowerCase() === scope);
+    if (k && Array.isArray(FEATURED_ORDER_BY_TAG[k])) return FEATURED_ORDER_BY_TAG[k];
+  }
+  return null;
+}
+
+function loadFeaturedOrder(scope = "") {
   try {
-    const raw = localStorage.getItem(FEATURED_ORDER_KEY);
+    const raw = localStorage.getItem(FEATURED_ORDER_KEY + (scope ? "." + scope : ""));
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) return parsed;
     }
   } catch {}
+  if (scope) {
+    const own = publishedFeaturedOrder(scope);
+    if (own) return own;
+  }
   return typeof FEATURED_ORDER !== "undefined" && Array.isArray(FEATURED_ORDER) ? FEATURED_ORDER : [];
 }
 
-function saveFeaturedOrder(ids) {
+function saveFeaturedOrder(ids, scope = "") {
   try {
-    localStorage.setItem(FEATURED_ORDER_KEY, JSON.stringify(ids));
+    localStorage.setItem(FEATURED_ORDER_KEY + (scope ? "." + scope : ""), JSON.stringify(ids));
   } catch {}
+}
+
+// Every category order known in this browser (published, plus any changed here).
+function allFeaturedOrders() {
+  const out = {};
+  if (typeof FEATURED_ORDER_BY_TAG !== "undefined") for (const [k, v] of Object.entries(FEATURED_ORDER_BY_TAG)) out[k.toLowerCase()] = v;
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && key.startsWith(FEATURED_ORDER_KEY + ".")) {
+        const v = JSON.parse(localStorage.getItem(key));
+        if (Array.isArray(v)) out[key.slice(FEATURED_ORDER_KEY.length + 1)] = v;
+      }
+    }
+  } catch {}
+  return out;
+}
+
+// Featured posts first, in the order set for this view, then the rest as they were.
+function orderFeaturedFor(list, scope) {
+  const order = loadFeaturedOrder(scope);
+  const feat = list.filter((p) => p.featured);
+  const rest = list.filter((p) => !p.featured);
+  feat.sort((a, b) => {
+    const ia = order.indexOf(a.id), ib = order.indexOf(b.id);
+    if (ia !== -1 || ib !== -1) {
+      if (ia === -1) return 1;
+      if (ib === -1) return -1;
+      return ia - ib;
+    }
+    return (b.date || "").localeCompare(a.date || "");
+  });
+  return [...feat, ...rest];
 }
 
 function compareProjects(a, b) {

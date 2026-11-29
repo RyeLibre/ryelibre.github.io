@@ -339,6 +339,14 @@
     if (!owner && new URLSearchParams(location.search).get("owner") === "1") openLogin();
   });
 
+  // Replace a whole text file in the site's repository (e.g. data/featured-order.js).
+  async function publishTextFile(path, text, message) {
+    let sha;
+    try { sha = (await getFile(path)).sha; } catch {}
+    await putFile(path, textToBase64(text), message, sha);
+  }
+  window.publishTextFile = publishTextFile;
+
   window.publishPostChanges = publishPostChanges;
   window.describePublishChanges = describeChanges;
   window.openPublishSetup = openPublishSetup;

@@ -192,6 +192,10 @@ function renderProjects() {
     return categories.some((c) => state.activeTags.has(c));
   });
 
+  const scope = featuredScope();
+  if (scope) filtered.splice(0, filtered.length, ...orderFeaturedFor(filtered, scope));
+  updateFeaturedOrderButton();
+
   gridEl.innerHTML = "";
   emptyStateEl.hidden = filtered.length !== 0;
 
@@ -435,8 +439,27 @@ function buildStealSupportDetails(project) {
   return wrap.childElementCount ? wrap : null;
 }
 
-// Featured cards can be dragged onto each other to set their order.
+// Featured cards can be dragged onto each other to set their order — one order for
+// "All Projects" and one for each category (whichever single tag is selected).
 let draggedFeaturedId = null;
+
+function featuredScope() {
+  if (state.activeSubtag) return state.activeSubtag;
+  if (state.activeTags.size === 1) return [...state.activeTags][0];
+  return "";
+}
+
+function scopeLabel(scope) {
+  if (!scope) return "All Projects";
+  const t = (typeof FEATURED_TAGS !== "undefined" ? FEATURED_TAGS : []).find((x) => x.toLowerCase() === scope);
+  return t || scope;
+}
+
+function updateFeaturedOrderButton() {
+  const btn = document.getElementById("copy-featured-order-btn");
+  if (!btn || btn.dataset.busy) return;
+  btn.textContent = "Save featured order · " + scopeLabel(featuredScope());
+}
 
 function bindFeaturedDrag(card, id) {
   if (!isOwner()) return;
@@ -461,28 +484,58 @@ function bindFeaturedDrag(card, id) {
   card.addEventListener("drop", (e) => {
     e.preventDefault();
     if (!draggedFeaturedId || draggedFeaturedId === id) return;
-    const ids = state.projects.filter((p) => p.featured).map((p) => p.id);
+    const scope = featuredScope();
+    // The featured posts as they're shown in this view.
+    const ids = [...gridEl.querySelectorAll(".project-card.featured-draggable")].map((c) => c.dataset.id);
     const from = ids.indexOf(draggedFeaturedId);
     const to = ids.indexOf(id);
     if (from === -1 || to === -1) return;
     ids.splice(from, 1);
     ids.splice(to, 0, draggedFeaturedId);
-    saveFeaturedOrder(ids);
+    if (scope) saveFeaturedOrder(ids, scope);
+    else {
+      // All Projects: keep featured posts that this view doesn't show in their place at the end.
+      const all = state.projects.filter((p) => p.featured).map((p) => p.id);
+      saveFeaturedOrder([...ids, ...all.filter((x) => !ids.includes(x))]);
+    }
     state.projects.sort(compareProjects);
     draggedFeaturedId = null;
     renderProjects();
   });
 }
 
-function copyFeaturedOrder() {
-  const ids = state.projects.filter((p) => p.featured).map((p) => p.id);
-  const text = "const FEATURED_ORDER = " + JSON.stringify(ids, null, 2) + ";";
+function featuredOrderFileText() {
+  const all = loadFeaturedOrder("").filter((id) => state.projects.some((p) => p.id === id && p.featured));
+  for (const p of state.projects) if (p.featured && !all.includes(p.id)) all.push(p.id);
+  const byTag = allFeaturedOrders();
+  return "// Order of featured posts on the homepage (first = top). Set by dragging featured\n" +
+    "// cards (logged in) and \"Save featured order\". Featured posts not listed follow, newest first.\n" +
+    "const FEATURED_ORDER = " + JSON.stringify(all, null, 2) + ";\n\n" +
+    "// Order of featured posts within each category (tag, lowercase). A category with no list\n" +
+    "// uses the order above. Set by dragging featured cards while that tag is selected.\n" +
+    "const FEATURED_ORDER_BY_TAG = " + JSON.stringify(byTag, null, 2) + ";\n";
+}
+
+async function copyFeaturedOrder() {
+  const text = featuredOrderFileText();
   const btn = document.getElementById("copy-featured-order-btn");
-  const done = () => {
-    const old = btn.textContent;
-    btn.textContent = "Copied!";
-    setTimeout(() => { btn.textContent = old; }, 1500);
+  const flash = (msg) => {
+    btn.dataset.busy = "1";
+    btn.textContent = msg;
+    setTimeout(() => { delete btn.dataset.busy; updateFeaturedOrderButton(); }, 2200);
   };
+  if (window.publishTextFile && window.hasPublishToken && window.hasPublishToken()) {
+    btn.dataset.busy = "1";
+    btn.textContent = "Saving…";
+    try {
+      await window.publishTextFile("data/featured-order.js", text, "Featured order (all categories)");
+      flash("Saved — live in a minute");
+    } catch (e) {
+      flash("Couldn't save: " + (e.message || e));
+    }
+    return;
+  }
+  const done = () => flash("Copied — paste into data/featured-order.js");
   if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, () => window.prompt("Copy this:", text));
   else window.prompt("Copy this:", text);
 }
