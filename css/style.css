@@ -1513,3 +1513,14 @@ html:not(.owner) .admin-only { display: none !important; }
   .post-description a,
   .project-description a { color: #111318; }
 }
+
+/* Owner-only Back / Forward for edits (js/history.js) */
+.history-bar {
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
+  z-index: 50;
+  display: flex;
+  gap: 6px;
+}
+.history-bar button:disabled { opacity: 0.4; cursor: default; }
