@@ -42,7 +42,8 @@
       const msg = (data && data.message) || res.statusText || "request failed";
       const err = new Error(
         res.status === 401 ? "GitHub rejected the token (401). Check it in Publishing setup."
-        : res.status === 403 ? "GitHub says the token can't do that (403): " + msg
+        : res.status === 403 && /rate limit/i.test(msg) ? "GitHub is busy (rate limit) — wait a minute and try again."
+        : res.status === 403 ? "Your GitHub key can read the site but not change it. On GitHub: Settings → Developer settings → Fine-grained tokens → this key → Repository permissions → Contents: Read and write → Update. The key stays the same, so there's no need to log in again."
         : res.status === 404 ? "GitHub can't find that (404) — check the repo name and that the token covers it."
         : "GitHub error " + res.status + ": " + msg
       );
