@@ -446,7 +446,7 @@ const PROJECTS = [
     "description": "",
     "link": "",
     "image": "images/the-opium-war.jpg",
-    "images": [],
+    "images": ["images/pool/the-opium-war-peoples-war-on-drugs-poster.jpg", "images/pool/sakse-myitkyina-reading-text-banner.jpg", "images/pool/sakse-myitkyina-night-row-of-prints.jpg", "images/pool/sakse-myitkyina-photobook-table.jpg", "images/pool/sakse-myitkyina-viewer-poppy-field-print.jpg"],
     "location": "Myitkyina",
     "place": "The Humanity Institute",
     "featured": false
