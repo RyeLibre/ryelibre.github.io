@@ -340,6 +340,43 @@
     if (!owner && new URLSearchParams(location.search).get("owner") === "1") openLogin();
   });
 
+  // ---- publishing an edited post ----
+  // Finds the post's { ... } in data/projects.js (by its id), merges the edited fields in, and writes it back.
+  function findPostBlock(text, postId) {
+    const idIdx = text.indexOf('"id": ' + JSON.stringify(postId));
+    if (idIdx === -1) throw new Error("Couldn't find this post in data/projects.js.");
+    const start = text.lastIndexOf("{", idIdx);
+    let depth = 0, inStr = false, esc = false;
+    for (let i = start; i < text.length; i++) {
+      const ch = text[i];
+      if (inStr) { if (esc) esc = false; else if (ch === "\\") esc = true; else if (ch === '"') inStr = false; continue; }
+      if (ch === '"') inStr = true;
+      else if (ch === "{") depth++;
+      else if (ch === "}") { depth--; if (depth === 0) return { start, end: i + 1 }; }
+    }
+    throw new Error("Couldn't read this post's entry in data/projects.js.");
+  }
+  const OPTIONAL = ["excerpt", "stealDetails", "supportDetails"];
+  async function publishPostEdit(postId, fields) {
+    const file = await getFile(PROJECTS_PATH);
+    const text = file.text;
+    const before = new Function(text + "\n;return PROJECTS;")().length;
+    const { start, end } = findPostBlock(text, postId);
+    const current = new Function("return (" + text.slice(start, end) + ");")();
+    const merged = { ...current, ...fields, id: current.id };
+    for (const k of OPTIONAL) if (!merged[k]) delete merged[k];
+    // Keep the file's layout: two-space indent inside the PROJECTS array.
+    const lineStart = text.lastIndexOf("\n", start) + 1;
+    const indent = text.slice(lineStart, start).match(/^\s*/)[0];
+    const nl = text.includes("\r\n") ? "\r\n" : "\n";
+    const block = JSON.stringify(merged, null, 2).split("\n").join(nl + indent);
+    const next = text.slice(0, start) + block + text.slice(end);
+    assertValid(next, before);
+    await putFile(PROJECTS_PATH, textToBase64(next), "Edit post: " + (merged.title || postId), file.sha);
+    return merged;
+  }
+  window.publishPostEdit = publishPostEdit;
+
   // Replace a whole text file in the site's repository (e.g. data/featured-order.js).
   async function publishTextFile(path, text, message) {
     let sha;

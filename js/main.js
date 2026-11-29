@@ -1298,6 +1298,19 @@ function showGeneratedPost(post) {
   textarea.select();
 }
 
+function editSnippet(project) {
+  const snippet = {
+    id: project.id, title: project.title, categories: project.categories, date: project.date, description: project.description,
+    link: project.link, image: project.image || "", images: project.images || [], location: project.location || "",
+    place: project.place || "", featured: !!project.featured,
+  };
+  if (project.excerpt) snippet.excerpt = project.excerpt;
+  if (project.embed) snippet.embed = project.embed;
+  if (project.stealDetails) snippet.stealDetails = project.stealDetails;
+  if (project.supportDetails) snippet.supportDetails = project.supportDetails;
+  return "  " + JSON.stringify(snippet, null, 2).split("\n").join("\n  ") + ",";
+}
+
 function showGeneratedEdit(project) {
   const hintEl = document.getElementById("post-generated-hint");
   const textarea = postGenerated.querySelector("textarea");
@@ -1307,6 +1320,27 @@ function showGeneratedEdit(project) {
       'Saved — this draft post is updated. Use "Export my drafts & photos" whenever you\'re ready to publish everything.';
     textarea.hidden = true;
     postGenerated.hidden = false;
+    return;
+  }
+
+  // Logged in: save the edit straight to the site.
+  if (window.publishPostEdit && window.hasPublishToken && window.hasPublishToken()) {
+    hintEl.textContent = "Saving to your site…";
+    textarea.hidden = true;
+    postGenerated.hidden = false;
+    const fields = { ...project };
+    for (const k of ["image", "images", "embed", "id"]) delete fields[k];
+    window.publishPostEdit(project.id, fields).then(() => {
+      // The site now has it; the copy kept in this browser isn't needed any more.
+      const edits = loadPostEdits();
+      delete edits[project.id];
+      savePostEdits(edits);
+      hintEl.textContent = "Saved to your site — live for everyone in about a minute.";
+    }).catch((err) => {
+      hintEl.innerHTML = `Couldn't save to the site (${escapeHtml(err.message || String(err))}). Your edit is kept in this browser — or paste this over the "<code>${escapeHtml(project.id)}</code>" entry in <code>data/projects.js</code>:`;
+      textarea.hidden = false;
+      textarea.value = editSnippet(project);
+    });
     return;
   }
 
