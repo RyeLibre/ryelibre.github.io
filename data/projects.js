@@ -1756,5 +1756,19 @@ const PROJECTS = [
     "location": "Boulder",
     "place": "University of Colorado Boulder",
     "featured": false
+  },
+  {
+    "id": "outside-burmas-dark-side",
+    "title": "Burma's Dark Side — Outside",
+    "categories": ["Tearsheets", "Kachin"],
+    "date": "2011-12-19",
+    "description": "Interview with Ryan Libre by Rowan Jacobsen for Outside (Culture > Books & Media), published December 19, 2011, on the renewed fighting between the Burmese army and the Kachin Independence Army and what he saw covering the Kachin for four years.",
+    "link": "https://www.outsideonline.com/culture/books-media/burmas-dark-side/",
+    "image": "images/tearsheets/outside-burmas-dark-side.jpg",
+    "imageFit": "contain",
+    "images": [],
+    "location": "",
+    "place": "",
+    "featured": false
   }
 ];
