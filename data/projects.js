@@ -1784,5 +1784,18 @@ const PROJECTS = [
     "location": "Chiang Mai",
     "place": "Documentary Arts Asia Center",
     "featured": false
+  },
+  {
+    "id": "unholy-matrimony-noriko-hayashi",
+    "title": "Unholy Matrimony — Noriko Hayashi",
+    "categories": ["Curation", "Exhibitions", "CNX"],
+    "date": "2015-02-01",
+    "description": "Photography by Noriko Hayashi, shown at Doc Arts Asia Wualai as part of the Chiang Mai Documentary Arts Festival, 1st–28th Feb 2015. Festival grand opening party: 1st Feb 2015, 5:30 PM, at the 3 Kings Monument.",
+    "link": "",
+    "image": "images/unholy-matrimony-noriko-hayashi.jpg",
+    "images": [],
+    "location": "Chiang Mai",
+    "place": "Doc Arts Asia Wualai",
+    "featured": false
   }
 ];
