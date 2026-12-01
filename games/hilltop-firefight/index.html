@@ -3202,11 +3202,13 @@ function drawSniper(){const S2=G.sn;if(!S2)return;const B=W/SNW,oy=(H-SNH*B)/2+4
   ctx.fillStyle='#d8d9c0';ctx.font='600 12px system-ui,sans-serif';const radios=S2.t.filter(q=>q.radio&&q.st!=='dead').length;ctx.fillText('ZOOM '+(Z/B).toFixed(0)+'×  (wheel)   ·   RADIO MEN LEFT '+radios+(S2.bolt>0?'   ·   working the bolt…':'')+(S2.reloading>0?'   ·   reloading…':''),W-470,H-24)}
 function laizaRetreat(){G.retreated=true;G.kflash=.4;msg('SAC RETREATED — they are running back over the hill!','#cfe8a6');for(const c of G.creepers)if(!c.dead)c.flee=true;G.wq=[];
   setTimeout(()=>{if(G&&state==='play'&&G.retreated)G.time=Math.min(G.time,.01)},5000)}
-function updCreepers(dt){if(!(SC.creepers||SC.runners||G.level>CAMPAIGN||G.ambush)||(G.surr&&G.surr.phase!=='over'))return;
+function updCreepers(dt){if(!(SC.creepers||SC.runners||G.level>CAMPAIGN||G.ambush||G.endless)||(G.surr&&G.surr.phase!=='over'))return;
   if(SC.runners){if(!G.retreated)G.creepT-=dt;if(G.creepT<=0&&(G.waveN||0)<5){G.waveN=(G.waveN||0)+1;G.creepT=13+R()*4;const mass=SC.laiza&&G.waveN===5;const n=mass?16:4+Math.min(4,G.waveN),cx=mass?640:lerp(380,900,R());
       if(mass){G.massWave={x:cx,k0:G.kills};msg('MASS ATTACK — everything they have! RPG the middle!','#ff6a5a')}else if(G.waveN>1)msg('Wave '+G.waveN+' coming over the ridge!','#ffb38a');for(let i=0;i<n;i++)G.wq.push({t:mass?i*.12:i*.35+R()*.3,x:clamp(cx+(R()-.5)*(mass?260:420),260,1020)})}
     if(G.massWave&&!G.retreated&&G.kills-G.massWave.k0>=10)laizaRetreat();
     G.wq=G.wq.filter(q=>{q.t-=dt;if(q.t<=0){spawnCreeper(q.x);return false}return true})}
+  else if(G.endless&&!G.demo){if(!G.creepInit){G.creepInit=1;G.creepT=40+R()*20}G.creepT-=dt;if(G.creepT<=0&&state==='play'){const n=DIFF==='recruit'?3:5;G.creepT=DAYS/n*(.75+R()*.5);
+      const vis=slots.filter(q=>q.x>420&&q.x<860);let sl=vis.length?vis[Math.floor(R()*vis.length)]:null;spawnCreeper();const c=G.creepers[G.creepers.length-1];if(c&&sl){c.x0=sl.x;c.y0=sl.by+6}if(c){c.x1=lerp(470,810,R());c.dur=16+R()*4}msg('A soldier is crawling toward you!','#ffb38a')}}
   else if(SC.creepers||G.level>CAMPAIGN){G.creepT-=dt;if(G.creepT<=0){G.creepT=(SC.diff?15:10)+R()*8;spawnCreeper()}}
   G.creepers=G.creepers.filter(c=>{c.t+=dt;if(c.dead)return c.t<1;if(c.flee){c.p-=dt*.22;c.fire=0;c.mode='run';c.atPt=false;return c.p>0}
     if(c.mineAt&&c.p>=c.mineAt){const [mx2,my2,k]=creeperPos(c);c.dead=true;c.t=0;c.mineAt=0;G.kills++;G.totalKills++;G.score+=100;G.levelScore+=100;
