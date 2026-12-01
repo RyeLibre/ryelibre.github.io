@@ -2019,7 +2019,7 @@ function drawCycleShade(){const c=cyc(),dk=SC.night?Math.max(0,cycDark(c)-.6*nig
 function drawChipwiMist(){for(let i=0;i<7;i++){const y=430+i*26+Math.sin(T*.3+i)*8,x=((i*331+T*(10+i*3))%(W+900))-450,w=520+i*60;const g=ctx.createLinearGradient(0,y-26,0,y+26);g.addColorStop(0,'rgba(230,234,238,0)');g.addColorStop(.5,`rgba(230,234,238,${.1+.03*(i%3)})`);g.addColorStop(1,'rgba(230,234,238,0)');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(x,y,w,26,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.ellipse(x-W-900,y,w,26,0,0,Math.PI*2);ctx.fill()}}
 function lived(t){const m=Math.floor(t/DAYS*1440),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mm=m%60,pl=(n,w)=>n+' '+w+(n===1?'':'s');return (d?pl(d,'day')+' ':'')+((d||h)?pl(h,'hour')+' ':'')+pl(mm,'min')}
 /* ---------- endless weather: clear → clouds → rain → storm → clearing → sun ---------- */
-const WX=[['clear',0,0,0],['clouds',.75,0,0],['rain',1,.8,0],['storm',1,1,1],['rain',1,.7,0],['clearing',.4,0,0]],WXD={clear:[110,200],clouds:[30,40],rain:[30,40],storm:[35,50],clearing:[20,25]};
+const WX=[['clear',0,0,0],['clouds',.75,0,0],['rain',1,.8,0],['storm',1,1,1],['rain',1,.7,0],['clearing',.4,0,0]],WXD={clear:[140,230],clouds:[30,40],rain:[30,40],storm:[35,50],clearing:[20,25]};
 function wxStep(){const w=G.wx;w.i=(w.i+1)%WX.length;const d=WXD[WX[w.i][0]];w.t=d[0]+R()*(d[1]-d[0]);
   const n=WX[w.i][0],day=cyc().sun>0;if(n==='clouds')msg('Dark clouds rolling in','#cfd6da');else if(n==='storm')msg('STORM — thunder over the hills','#cfd6da');else if(n==='clearing')msg(day?'Storm passing — the sun breaks through':'Storm passing — the sky clears','#ffe6a0')}
 function drawWeather(){if(!G||!G.endless||G.demo)return;const dt=state==='play'?FDT:0;if(!G.wx)G.wx={i:0,t:60+R()*60,c:0,r:0,s:0,fl:0,sun:0};const w=G.wx;w.t-=dt;if(w.t<=0)wxStep();
@@ -2109,7 +2109,7 @@ function update(dt){T+=dt;if(DEMO)demoUpdate(dt);if(state!=='play'&&state!=='dyi
   if(state==='dying'){G.dieT+=dt;if(G.dieT>(G.killedBy==='overtaken'?4.5:6)){gameOver();return}}
   if(state==='play'&&G.brief>0){G.brief-=dt;return}
   if(state==='play'&&G.endless){G.time+=dt;if(G.time>=WEEK&&!G.demo){grandChampion();return}
-    if(!G.demo){const cc=cyc(),nn=cc.sun<-.01;if(SC._n0===undefined)SC._n0=SC.night||0;if(nn!==!!SC.night){try{const cvs=ctx.canvas,o=document.createElement('canvas');o.width=cvs.width;o.height=cvs.height;o.getContext('2d').drawImage(cvs,0,0);G.xf={img:o,t:4}}catch(e){}SC.night=nn?1:0;if(nn){G.myFlares=3;msg('Night falls — 3 flares on the wall','#b9c4e0')}else msg('Dawn — day '+cc.day,'#ffd36b')}
+    if(!G.demo){const cc=cyc(),nn=cc.sun<-.01;if(SC._n0===undefined)SC._n0=SC.night||0;if(nn!==!!SC.night){try{const cvs=ctx.canvas,o=document.createElement('canvas');o.width=cvs.width;o.height=cvs.height;o.getContext('2d').drawImage(cvs,0,0);G.xf=null}catch(e){}SC.night=nn?1:0;if(nn){G.myFlares=3;msg('Night falls — 3 flares on the wall','#b9c4e0')}else msg('Dawn — day '+cc.day,'#ffd36b')}
       const dn=Math.floor(G.time/DAYS)+1;if(dn>(G.dayN||1)){G.dayN=dn;startEyes(dn)}
       if(dn>=5){G.drowsyT=(G.drowsyT==null?30:G.drowsyT)-dt;if(G.drowsyT<=0){G.drowsyT=28+R()*20;if(!G.eye)startEyes(dn,true)}}
       if(G.eye){G.eye.t+=dt;if(G.eye.t>G.eye.kf[G.eye.kf.length-1][0])G.eye=null}}
@@ -3507,7 +3507,7 @@ function draw(){setBlur();ctx.setTransform(sc*dpr,0,0,sc*dpr,0,0);
   const py=lerp(600,-40,du)+G.zoom*130;ctx.drawImage(near,0,py);drawTankWall(py);drawHoles(py);drawMortsUp();drawShelfItems(py);drawWallFlares(py);if(du>.55&&!SC.sniper)drawLeanRifle(py);drawParts(G.nparts,py);drawAmbush(py);if(BAMBOO)ctx.drawImage(BAMBOO,0,py-600);if(SC.pillbox)drawPillbox(du);if(SC.laiza)drawRooftop(du,py);if(G.act)drawAct(py);drawSmoke();drawSmk(FDT);drawStrands(FDT);
   if(SC.night){const L=nightLight();ctx.fillStyle=`rgba(4,8,20,${(SC.dark?.5:(SC.hq?.38:.55))-L*.3})`;ctx.fillRect(-200,-200,W+400,H+400)}
   else if(SC.dim){ctx.fillStyle=`rgba(${SC.dimc},${SC.dim*.9})`;ctx.fillRect(-200,-200,W+400,H+400)}
-  if(SC.rain)drawRain();if(SC.snow)drawSnow();if(SC.storm)drawStorm();if(SC.rare===2)drawChipwiMist();drawWeather();
+  if(SC.rain&&!(G&&G.endless))drawRain();if(SC.snow)drawSnow();if(SC.storm)drawStorm();if(SC.rare===2)drawChipwiMist();drawWeather();
   if(du>.85&&state!=='dying'&&!G.act){ctx.fillStyle='rgba(240,230,200,.55)';ctx.font='600 18px system-ui,sans-serif';ctx.textAlign='center';
     ctx.fillText('IN COVER — reload · click first aid, cigarettes, flute, radio or a flare · SPACE to stand',W/2,H*.86);ctx.textAlign='left'}
   if(du<.95&&G.zoom<.6&&!SC.nvg&&!(G.act&&G.act.type==='flute')&&!(G.demo&&G.dCamAt!==undefined&&DEMO.ct>G.dCamAt))drawGun(ax,ay);drawCases(FDT);drawPtr(FDT);
