@@ -96,7 +96,8 @@ body.rot #stage{inset:auto;top:0;left:100vw;width:100vh;height:100vw;transform-o
 .share{margin:8px 0 12px;padding:10px;border-radius:8px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.28)}.shrow2{margin-top:10px}.shrow2 button{background:#f2ede0;color:#1a1608;border-color:#f2ede0}.shsoc{display:flex;gap:8px;justify-content:center;margin-top:8px;flex-wrap:wrap}.shsoc a{color:#f2ede0;font-size:14px;font-weight:700;text-decoration:none;padding:6px 12px;border:1px solid rgba(255,255,255,.35);border-radius:6px}.shsoc a:hover{background:rgba(255,255,255,.12)}.shtl{font-size:14px;color:#ffd36b;margin-bottom:6px}.shrow{display:flex;gap:6px;justify-content:center}.shrow input{width:160px;padding:7px 9px;border-radius:6px;border:1px solid #56603f;background:#14180f;color:#eee;font-size:14px}.shrow button{margin:0;padding:7px 14px;font-size:13px}.card.big .share .shtl{font-size:22px}.card.big .shrow input{font-size:20px;width:240px}
 .signup{margin-top:12px;padding:10px 12px;border-radius:8px;background:#232a1b;border:1px solid #3a4428;font-size:12px}.tourn{color:#ffd36b;font-size:13px;margin-bottom:3px}.sutxt{color:#a9b08e;margin-bottom:6px}.surow{display:flex;gap:6px}.surow input{flex:1;min-width:0;padding:6px 8px;border-radius:6px;border:1px solid #56603f;background:#14180f;color:#eee;font-size:12px}.surow button{padding:6px 10px;font-size:11px;margin:0}.sumsg{margin-top:5px;color:#bde58a;min-height:14px}
 .logo{font-family:'Black Ops One',Impact,'Arial Black',sans-serif;color:#ece6d4;text-align:center;line-height:.95;letter-spacing:.04em;margin:6px 0 10px}.logo .lr1{font-size:46px}.logo .lr2{font-size:52px}.logo .bi{display:inline-block;margin:0 .04em;vertical-align:baseline}.ltag{font-family:system-ui,sans-serif;font-size:10px;letter-spacing:.12em;white-space:nowrap;color:#9a9583;margin-top:9px}
-.card,.card.wide{transform:scale(var(--cs,1));transform-origin:center;flex:none}
+.card,.card.wide{zoom:var(--cs,1);flex:none;margin:auto}
+@media (pointer:coarse){.ov{padding-bottom:46px}#touch{gap:8px}#touch button{width:70px;height:min(58px,calc((100vh - 100px)/5 - 8px));font-size:12px}body.rot #touch button{height:min(58px,calc((100vw - 100px)/5 - 8px))}}
 
 html,body,body *{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important}canvas{-webkit-user-select:none!important;user-select:none!important}
 </style>
@@ -236,7 +237,7 @@ const $=id=>document.getElementById(id);
 const isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
 let dpr=1,sc=1;
 let rotated=false;
-let T_H=760;function resize(){dpr=Math.min(2,window.devicePixelRatio||1);const aw=rotated?innerHeight:innerWidth,ah=rotated?innerWidth:innerHeight;sc=Math.min(aw/W,ah/H);document.documentElement.style.setProperty('--cs',Math.min(1,(ah-16)/T_H,(aw-16)/1300).toFixed(3));
+let T_H=760;function resize(){dpr=Math.min(2,window.devicePixelRatio||1);const aw=rotated?innerHeight:innerWidth,ah=rotated?innerWidth:innerHeight;sc=Math.min(aw/W,ah/H);{const rb=document.getElementById('rotBtn');if(rb&&window.__rotOK)rb.classList.toggle('hide',!(rotated||innerHeight>innerWidth))}document.documentElement.style.setProperty('--cs',Math.min(1,(ah-16)/T_H,(aw-16)/1300).toFixed(3));
   cv.width=Math.round(W*sc*dpr);cv.height=Math.round(H*sc*dpr);cv.style.width=(W*sc)+'px';cv.style.height=(H*sc)+'px';}
 addEventListener('resize',resize);resize();
 
@@ -3610,7 +3611,7 @@ function setPos(e){const r=cv.getBoundingClientRect();
   if(rotated){mx=clamp((e.clientY-r.top)/r.height*W,0,W);my=clamp((r.right-e.clientX)/r.width*H,0,H)}
   else{mx=clamp((e.clientX-r.left)/r.width*W,0,W);my=clamp((e.clientY-r.top)/r.height*H,0,H)}}
 function setRotated(on){rotated=on;document.body.classList.toggle('rot',on);try{localStorage.setItem('hilltop_rot',on?'1':'0')}catch(e){}resize()}
-if(isTouch){$('rotBtn').classList.remove('hide');
+if(isTouch){window.__rotOK=1;$('rotBtn').classList.toggle('hide',!(rotated||innerHeight>innerWidth));
   $('rotBtn').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();setRotated(!rotated)});
   let saved=null;try{saved=localStorage.getItem('hilltop_rot')}catch(e){}
   if(saved==='1'||(saved===null&&innerHeight>innerWidth))setRotated(true)}
