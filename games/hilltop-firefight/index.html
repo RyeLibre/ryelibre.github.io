@@ -3209,14 +3209,14 @@ function updCreepers(dt){if(!(SC.creepers||SC.runners||G.level>CAMPAIGN||G.ambus
     if(G.massWave&&!G.retreated&&G.kills-G.massWave.k0>=10)laizaRetreat();
     G.wq=G.wq.filter(q=>{q.t-=dt;if(q.t<=0){spawnCreeper(q.x);return false}return true})}
   else if(G.endless&&!G.demo){if(!G.creepInit){G.creepInit=1;G.creepT=40+R()*20}G.creepT-=dt;if(G.creepT<=0&&state==='play'){const n=DIFF==='recruit'?3:5;G.creepT=DAYS/n*(.75+R()*.5);
-      const vis=slots.filter(q=>q.x>420&&q.x<860);let sl=vis.length?vis[Math.floor(R()*vis.length)]:null;spawnCreeper();const c=G.creepers[G.creepers.length-1];if(c&&sl){c.x0=sl.x;c.y0=sl.by+6}if(c){c.x1=lerp(470,810,R());c.dur=16+R()*4}msg('A soldier is crawling toward you!','#ffb38a')}}
+      const vis=slots.filter(q=>q.x>420&&q.x<860);let sl=vis.length?vis[Math.floor(R()*vis.length)]:null;spawnCreeper();const c=G.creepers[G.creepers.length-1];if(c&&sl){c.x0=sl.x;c.y0=sl.by+6}if(c){c.x1=lerp(470,810,R());c.y1=402;if(DIFF==='recruit'){c.dur=26+R()*4;c.easy=1}else c.dur=16+R()*4}msg('A soldier is crawling toward you!','#ffb38a')}}
   else if(SC.creepers||G.level>CAMPAIGN){G.creepT-=dt;if(G.creepT<=0){G.creepT=(SC.diff?15:10)+R()*8;spawnCreeper()}}
   G.creepers=G.creepers.filter(c=>{c.t+=dt;if(c.dead)return c.t<1;if(c.flee){c.p-=dt*.22;c.fire=0;c.mode='run';c.atPt=false;return c.p>0}
     if(c.mineAt&&c.p>=c.mineAt){const [mx2,my2,k]=creeperPos(c);c.dead=true;c.t=0;c.mineAt=0;G.kills++;G.totalKills++;G.score+=100;G.levelScore+=100;
       noise(.35,420,.35,2);noise(.15,2600,.2,3);G.flashes=G.flashes||[];G.flashes.push({x:mx2,y:my2-6*k,t:0,k});
       for(let i=0;i<26;i++)G.parts.push({x:mx2,y:my2,vx:(R()-.5)*170,vy:-50-R()*170,g:220,life:1.1,max:1.1,r:2+R()*4,grow:16,rgb:i<8?'255,220,150':'90,80,70',glow:i<8?1:0});
       floatText(mx2,my2-40*k,'LANDMINE +100','#ffcf7a');if(G.kills===G.c.quota)msg('Kill target reached — hold the line!','#bde58a');return true}
-    if(!SC.runners)c.p+=dt/c.dur;
+    if(!SC.runners){c.p+=dt/c.dur;if(c.easy){c.dust=(c.dust||0)-dt;if(c.dust<=0){c.dust=.3;const [dx,dy,dk]=creeperPos(c);for(let i=0;i<2;i++)G.parts.push({x:dx-c.dir*10*dk+(R()-.5)*10,y:dy-4,vx:(R()-.5)*14,vy:-8-R()*10,g:0,life:1.3,max:1.3,r:2+R()*2,grow:9,rgb:'196,160,118'})}}if(c.easy&&!c.warned&&c.p>.6){c.warned=1;msg('Crawler getting close — shoot him!','#ffb38a')}}
     else{c.flash=Math.max(0,(c.flash||0)-dt);c.mt-=dt;
       if(c.wx===undefined){c.wx=lerp(c.x0,c.x1,.5);c.wy=lerp(c.y0,c.y1,.5)}
       const hid=c.pt&&!c.pt.burnt&&c.atPt;
@@ -3227,15 +3227,15 @@ function updCreepers(dt){if(!(SC.creepers||SC.runners||G.level>CAMPAIGN||G.ambus
       else{if(!c.shot&&c.mt<.55){c.shot=true;c.flash=.1;noise(.12,2000,.08+.25*c.p,3);
           if(state==='play'&&G.duckAmt<.6&&R()<.04+c.p*.09){playerHit();msg('Hit by a runner!','#ff7a6a')}}
         if(c.mt<=0){if(hid&&c.stays>0){c.stays--;c.mode='cover';c.mt=1.2+R()*1.2}else{c.mode='run';c.atPt=false;c.mt=1.6+R()*1.8}}}}
-    if(c.p>=1){if(!G.ambush){G.ambush={t:0,x:clamp(c.x1,260,1020),skin:c.skin,dead:false,first:!G.ambN};G.ambN=(G.ambN||0)+1}return false}return true});
+    if(c.p>=1){if(!G.ambush){G.ambush={t:0,x:clamp(c.x1,260,1020),skin:c.skin,dead:false,first:!G.ambN||!!c.easy,easy:!!c.easy};G.ambN=(G.ambN||0)+1}return false}return true});
   const A=G.ambush;if(A){A.t+=dt;
-    if(!A.dead&&!A.fired&&A.t>(A.first?2.0:A.ovt?1.9:1.0)){A.fired=true;A.flash=.12;noise(.2,2400,.6,3);if(state==='play'&&!G.demo){G.hitsTaken++;if(A.first)G.health--;else{G.health=0;G.killedBy=A.ovt?'overtaken':'pistol'}G.hurt=1;G.shake=.5;S.hurt();msg('Shot at close range!','#ff7a6a');if(G.health<=0){state='dying';G.dieT=0;G.zoom=0;G.duck=true;spaceHeld=false;$('touch').classList.add('hide')}}}
-    if(A.flash>0)A.flash-=dt;if((A.fired&&A.t>(A.first?2.5:1.5))||(A.dead&&A.t>A.deadAt+.7))G.ambush=null}}
+    if(!A.dead&&!A.fired&&A.t>(A.easy?3.2:A.first?2.0:A.ovt?1.9:1.0)){A.fired=true;A.flash=.12;noise(.2,2400,.6,3);if(state==='play'&&!G.demo){G.hitsTaken++;if(A.first)G.health--;else{G.health=0;G.killedBy=A.ovt?'overtaken':'pistol'}G.hurt=1;G.shake=.5;S.hurt();msg('Shot at close range!','#ff7a6a');if(G.health<=0){state='dying';G.dieT=0;G.zoom=0;G.duck=true;spaceHeld=false;$('touch').classList.add('hide')}}}
+    if(A.flash>0)A.flash-=dt;if((A.fired&&A.t>(A.easy?3.7:A.first?2.5:1.5))||(A.dead&&A.t>A.deadAt+.7))G.ambush=null}}
 function drawMineFlash(){if(!G.flashes)return;G.flashes=G.flashes.filter(f=>{f.t+=FDT;const a=1-f.t/.5;if(a<=0)return false;const r=(34+f.t*160)*f.k;const gr=ctx.createRadialGradient(f.x,f.y,1,f.x,f.y,r);gr.addColorStop(0,`rgba(255,240,200,${a})`);gr.addColorStop(.4,`rgba(255,170,80,${a*.6})`);gr.addColorStop(1,'rgba(255,140,60,0)');ctx.fillStyle=gr;circ(ctx,f.x,f.y,r);return true})}
-function drawCreepers(){drawMineFlash();for(const c of G.creepers){const [x,y,sc]=creeperPos(c);ctx.save();ctx.globalAlpha=c.dead?1:SC.runners?.85:.5+.12*Math.sin(c.t*.7);ctx.translate(x,y);ctx.scale(sc,sc*.78);ctx.translate(-x,-y);
+function drawCreepers(){drawMineFlash();for(const c of G.creepers){const [x,y,sc]=creeperPos(c);ctx.save();ctx.globalAlpha=c.dead?1:SC.runners?.85:c.easy?1:.5+.12*Math.sin(c.t*.7);ctx.translate(x,y);ctx.scale(sc,sc*.78);ctx.translate(-x,-y);
     const inP=SC.runners&&c.atPt&&c.pt&&!c.pt.burnt,off=c.dead?0:c.mode==='cover'?(inP?26:12):c.mode==='shoot'&&inP?8:0,run=SC.runners&&c.mode==='run'&&!c.dead;
     drawWalker({x,dir:c.dir,t:run||!SC.runners?c.t*(SC.runners?.75:.35):0,dead:c.dead,fall:c.dir,skin:c.skin,legs:SC.runners&&off===0},y-24+off);
-    if(c.flash>0&&!c.dead){ctx.globalAlpha=1;ctx.fillStyle='rgba(255,220,140,.95)';circ(ctx,x+c.dir*16,y-32+off,5);ctx.fillStyle='rgba(255,180,90,.35)';circ(ctx,x+c.dir*16,y-32+off,14)}if(!SC.runners){ctx.fillStyle='rgba(8,12,18,.45)';ctx.fillRect(x-12,y-36,24,52)}ctx.restore()}}
+    if(c.flash>0&&!c.dead){ctx.globalAlpha=1;ctx.fillStyle='rgba(255,220,140,.95)';circ(ctx,x+c.dir*16,y-32+off,5);ctx.fillStyle='rgba(255,180,90,.35)';circ(ctx,x+c.dir*16,y-32+off,14)}if(!SC.runners&&!c.easy){ctx.fillStyle='rgba(8,12,18,.45)';ctx.fillRect(x-12,y-36,24,52)}ctx.restore()}}
 function creeperHit(ax,ay){for(const c of G.creepers){if(c.dead)continue;const [x,y,sc]=creeperPos(c);
     const cov=SC.runners&&c.mode==='cover'&&c.atPt&&c.pt&&!c.pt.burnt;if(Math.abs(ax-x)<(cov?7:SC.runners?13:10)*sc&&ay>y-(cov?13:SC.runners?34:30)*sc&&ay<y+(cov?-2:16)*sc){c.dead=true;c.t=0;G.kills++;G.totalKills++;G.score+=150;G.levelScore+=150;G.hits++;S.enemyHit();floatText(x,y-34*sc,SC.runners?'RUNNER +150':'CREEPER +150','#ffe38a');
       if(G.c&&G.c.quota&&G.kills>=2*G.c.quota&&!G.surr)startSurrender();return true}}return false}
