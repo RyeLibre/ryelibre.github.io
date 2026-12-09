@@ -1608,7 +1608,7 @@ function newGame(start){SCENES.forEach(q=>{if(q._n0!==undefined){q.night=q._n0;d
 function startLevel(){stopHeliSnd();if(G&&!G.demo&&!DEMO)track('level-'+G.level+'-start');const sc0=SCENES[(G.level-1)%SCENES.length],c=cfg(sc0.diff&&G.level<=CAMPAIGN?sc0.diff:(sc0.lv&&G.level<=CAMPAIGN?sc0.lv:G.level));$('tFlare').style.display='none';if(sc0.diff&&G.level<=CAMPAIGN){c.acc*=.75;c.burst=1;c.maxActive=2;c.rpg=3;Object.assign(c,sc0.opts||{})}if(DIFF==='recruit'){c.acc*=.8;c.aim*=1.2;c.spawn*=1.2;c.maxActive=Math.max(1,Math.round(c.maxActive*.8));if(c.quota)c.quota=Math.min(10,Math.max(3,Math.ceil(c.quota*.8)));if(c.drone)c.drone*=1.25;if(c.arty)c.arty*=1.25;if(c.decoy)c.decoy*=.8}buildScene(G.level);
   Object.assign(G,{c,time:90,kills:0,health:5,mag:30,reserve:c.ammo-30,rpg:c.rpg,reloading:0,rpgReload:0,cool:0,
     enemies:[],spawnT:1.6,duck:false,duckAmt:0,zoom:0,recoil:0,shake:0,hurt:0,flash:0,shots:0,hits:0,levelScore:0,dieT:0,
-    birds:[],msgs:[],parts:[],nparts:[],rockets:[],tracers:[],pending:[],flares:[],flareT:1.5,ambT:1,banner:0,brief:2.6,troops:c.quota+8+G.level*3,arty:[],artyT:G.level===1?30:12+R()*10,artyIn:0,artyHits:0,bigFlash:0,flagBurn:0,fires:[],erockets:[],enemyRpgs:0,rpgHits:0,gaps:[],walkers:[],walkT:3,gapKills:0,smoker:null,smokeT:10+R()*15,smokerKills:0,myFlares:SCENES[(G.level-1)%SCENES.length].night?3:0,flareCool:0,act:null,actIdx:0,smoking:0,smk:[],cases:[],ptr:[],creepers:[],creepT:7+R()*5,ambush:null,herd:null,herdT:6+R()*14,surr:null,surrendered:false,flagShot:false,bird:null,birdT:8+R()*35,goatHit:false,drones:[],droneT:G.level===1?60:14+R()*12,decoysHit:0,preempt:0,hitsTaken:0,dronesDown:0,droneHits:0,dronesSeen:0,enemyShots:0});
+    birds:[],msgs:[],parts:[],nparts:[],rockets:[],tracers:[],pending:[],flares:[],flareT:1.5,busts:0,ambT:1,banner:0,brief:2.6,troops:c.quota+8+G.level*3,arty:[],artyT:G.level===1?30:12+R()*10,artyIn:0,artyHits:0,bigFlash:0,flagBurn:0,fires:[],erockets:[],enemyRpgs:0,rpgHits:0,gaps:[],walkers:[],walkT:3,gapKills:0,smoker:null,smokeT:10+R()*15,smokerKills:0,myFlares:SCENES[(G.level-1)%SCENES.length].night?3:0,flareCool:0,act:null,actIdx:0,smoking:0,smk:[],cases:[],ptr:[],creepers:[],creepT:7+R()*5,ambush:null,herd:null,herdT:6+R()*14,surr:null,surrendered:false,flagShot:false,bird:null,birdT:8+R()*35,goatHit:false,drones:[],droneT:G.level===1?60:14+R()*12,decoysHit:0,preempt:0,hitsTaken:0,dronesDown:0,droneHits:0,dronesSeen:0,enemyShots:0});
   G.aidUsed=false;G.pagodaUsed=false;G.jadeUsed=-1;G.jadeHits=[];G.jadeKing=false;G.mach=[];G.logFire=null;G.kf1=G.kf2=0;G.overkill=false;G.ricos=0;G.upT=9;G.peek=!(SC&&(SC.sniper||SC.indoor));G.sflag=0;G.wx=null;G.bv=[];G.bvC=0;G.bvT=16;G.apcOn=false;G.apcDead=false;G.civs=[];G.civT=1;G.cliff=null;G.slides=[];G.reqB=null;G.treeBurn=[];G.ovt=false;G.killedBy=null;TREEN=-1;G.ships=[];G.shipT=2;G.gLoaded=false;G.bookOpen=false;G.strands=[];G.morts=[];G.gsWarn=false;G.sn=null;if(SC.sniper)snInit();G.tk=SC.tank?{eng:0,bT:4,dead:false}:null;G.tankWin=false;G.city=SC.mjy?{t:0,q:[],d:[],fires:[],cas:0}:null;G.dv=null;G.jets2=null;G.jetsDown=0;if(SC.drive)initDrive();if(SC.mjy)G.heliT=44;G.stage=1;G.stageBusy=false;G.assaultDone=false;G.megaBroken=false;G.megaT=0;G.megaWins=0;G.port=null;G.stageBanner=null;G.fluteUsed=G.photoUsed=false;G.flutePts=0;G.radioOn=false;G.rad=null;G.mortT=6+R()*4;G.rburn=[];G.rboatT=18;G.massWave=null;G.retreated=false;G.heliDone=false;G.mags=[];{let r=G.reserve;while(r>0){G.mags.push(Math.min(30,r));r-=30}}setTimeout(()=>{if(G&&state==='play'&&!G.demo&&!G.train)msg('TIP: '+TIPS[Math.floor(R()*TIPS.length)],'#e8e4d8')},2200);G.holes=[];G.pagodaDead=false;G.fw=SC.flotilla?{wave:1,t:0,done:{},farT:2,farN:0,farHits:0}:null;if(G.endless){try{G.bestE=+localStorage.getItem('hilltop_endless_'+G.level)||0}catch(e){}G.time=0;G.c.quota=9999;G.resT=40;G.rpgT=90;G.rampT=60;if(DIFF==='recruit'){const c3=G.c;c3.acc*=.875;c3.aim*=1.085;c3.spawn*=1.085;c3.maxActive=Math.max(1,c3.maxActive-1);c3.rpgMan=(c3.rpgMan||.1)*.4;if(c3.drone)c3.drone*=1.04;if(c3.arty)c3.arty*=1.04}G.birdClock=0;G.birdMin=0}state='play';G.banks=SC.ridge?[{ridge:1,x0:985,x1:1135,st:'ok',t:0,seed:R()*99}]:SC.snowbank?(()=>{const xs=slots.filter(q=>!q.fox).map(q=>q.x).sort((a,b)=>a-b),lo=xs[0],hi=xs[xs.length-1],w=(hi-lo)/3;return[{sd:0,x0:lo+w-20,x1:lo+2*w+20,st:'ok',t:0,seed:R()*99}]})():null;G.ambN=0;G.minesLeft=(SC.creepers||SC.laiza)?1+(R()<.5?1:0):0;G.flashes=[];G.wq=[];G.waveN=0;if(SC.runners)G.creepT=2.5;G.heli=null;G.heliT=20+R()*8;G.patches=SC.runners?[{x:420,y:425,r:78},{x:655,y:470,r:88},{x:885,y:415,r:74}].map(q=>({...q,burnt:false,smoke:0,seed:R()*99})):[];G.blurT=0;G.dustT=0;G.closeCD=25+R()*45;undeafen();['title','end','pause'].forEach(id=>$(id).classList.add('hide'));G.windT=2.5+Math.random()*3;
   if(isTouch)$('touch').classList.remove('hide');
 }
@@ -1685,7 +1685,7 @@ function leafHole(x,y){const g=fgc;g.save();g.setTransform(1,0,0,1,PADX,0);const
   let cg=g.createRadialGradient(x,y,4,x,y,r0);cg.addColorStop(0,'#120c06');cg.addColorStop(.45,'#2e2014');cg.addColorStop(.8,'#4a3420');cg.addColorStop(1,'rgba(74,52,32,0)');g.fillStyle=cg;g.beginPath();g.ellipse(x,y,r0*1.05,r0*.6,0,0,Math.PI*2);g.fill();
   for(let i=0;i<40;i++){const a=R()*Math.PI*2,d=r0*(.7+R()*.6);g.fillStyle=R()<.5?'#2a3a18':'#1a1410';g.save();g.translate(x+Math.cos(a)*d,y+Math.sin(a)*d*.55);g.rotate(R()*6);g.fillRect(-6,-2,12,4);g.restore()}
   g.strokeStyle='rgba(20,12,6,.7)';g.lineWidth=2;for(let i=0;i<8;i++){const a=R()*Math.PI*2;g.beginPath();g.moveTo(x+Math.cos(a)*20,y+Math.sin(a)*10);g.lineTo(x+Math.cos(a)*r0*.9,y+Math.sin(a)*r0*.5);g.stroke()}g.restore()}
-function explode(x,y){S.boom();G.shake=.7;try{hqBlast(x,y)}catch(e){}try{wallMark(x,y,true)}catch(e){}if(SC.holes&&y>150){leafHole(x,y);for(const s2 of slots)if(!s2.blown&&Math.hypot(s2.x-x,(s2.by-y)*1.4)<120){s2.blown=true;floatText(s2.x,s2.by-60,'HOLE BLOWN OPEN','#ffb347')}}
+function explode(x,y){S.boom();G.shake=.7;try{wallMark(x,y,true)}catch(e){}if(SC.holes&&y>150){leafHole(x,y);for(const s2 of slots)if(!s2.blown&&Math.hypot(s2.x-x,(s2.by-y)*1.4)<120){s2.blown=true;floatText(s2.x,s2.by-60,'HOLE BLOWN OPEN','#ffb347')}}
   for(let i=0;i<26;i++)G.parts.push({x,y,vx:(R()-.5)*260,vy:-R()*220,g:120,life:.35+R()*.3,max:.65,r:4+R()*7,grow:30,rgb:R()<.5?'255,190,80':'255,120,40',glow:1});
   for(let i=0;i<34;i++)G.parts.push({x:x+(R()-.5)*30,y,vx:(R()-.5)*120,vy:-30-R()*90,g:-8,life:1.2+R()*1.2,max:2.4,r:6+R()*10,grow:26,rgb:'70,66,58'});
   dust(x,y,20,'105,80,50');G.boom=.5;
@@ -2124,7 +2124,7 @@ function roundStats(top){return (G.jetsDown?`Fighter jets destroyed <b>${G.jetsD
   (G.smokerKills?`Smokers hit with RPG <b>${G.smokerKills}</b> (+${G.smokerKills*250})<br>`:'')+
   (G.gapKills?`Shot through the gap <b>${G.gapKills}</b> (+${G.gapKills*200}, +${G.gapKills} RPG)<br>`:'')+
   (G.surrendered?`White flag accepted <b>+1000</b><br>`:G.flagShot?`White flag holder shot — fighting continued<br>`:'')+(G.goatHit?`Goats shot <b>${G.goatRew==='rpg'?'+1 RPG':'+1 heart'}</b><br>`:'')+
-  (G.flagBurn?`Enemy flag burned <b>+500</b><br>`:'')+(G.jadeKing?`Jade King — all 3 emeralds <b>+500</b><br>`:'')+(G.flutePts?`Patriotic bonus (flute) <b>+${G.flutePts}</b><br>`:'')+(G.civHits?`Civilians hit <b>${G.civHits}</b><br>`:'')+
+  (G.busts?`Bunker Buster${G.busts>1?' ×'+G.busts:''} <b>+${G.busts*1000}</b><br>`:'')+(G.flagBurn?`Enemy flag burned <b>+500</b><br>`:'')+(G.jadeKing?`Jade King — all 3 emeralds <b>+500</b><br>`:'')+(G.flutePts?`Patriotic bonus (flute) <b>+${G.flutePts}</b><br>`:'')+(G.civHits?`Civilians hit <b>${G.civHits}</b><br>`:'')+
   (G.artyIn?`Artillery shells <b>${G.artyIn}</b> &nbsp;·&nbsp; Shell hits on you <b>${G.artyHits}</b><br>`:'')+
   ((G.dronesDown+G.droneHits||(G.c&&G.c.droneDur&&G.dronesSeen))?`Drones shot down <b>${G.dronesDown}</b> &nbsp;·&nbsp; Drone strikes <b>${G.droneHits}</b><br>`:'')}
 function saveBest(){if(G.score>best){best=G.score;try{localStorage.setItem('hilltop_best',best)}catch(e){}}}
@@ -2289,7 +2289,7 @@ function drawFarInner(){
   drawSlotCover();
   if(SC.bridge)drawBridgeVeh();
   if(SC.jade)drawJadeCover();
-  ctx.drawImage(fg,-PADX,0);drawHerd(true);if(G.banks)drawAvalanche();
+  ctx.drawImage(fg,-PADX,0);drawMarks(1);drawHerd(true);if(G.banks)drawAvalanche();
   if(SC.station){for(const e of G.enemies){const s2=slots[e.slot];if(!s2)continue;ctx.save();ctx.beginPath();ctx.rect(s2.x-19,s2.by-39,38,38);ctx.clip();drawEnemy(e);ctx.restore()}
     for(const s2 of slots){if(G.marks&&G.marksFor===SC.name&&G.marks.some(q=>q.big&&Math.abs(q.x-s2.x)<34&&Math.abs(q.y-s2.by)<30))continue;ctx.fillStyle='#d9d2bc';ctx.fillRect(s2.x-22,s2.by-1,44,4)}}
   else if(SC.holes){for(const s2 of slots){let sd=s2.x;const rn=()=>{sd=(sd*9301+49297)%233280;return sd/233280};
@@ -3026,23 +3026,48 @@ function wallAt(x,y){const r=SC.room;
   if(r==='car')return y<330?'metal':y<640?'wood':null;
   if(r==='office')return y<330?'stone':y<476?'wood':null;
   if(r==='hq')return x>140&&x<1140&&y>140&&y<420?'stone':null;
+  if(!r&&!SC.nopost&&!SC.sniper&&!SC.station&&Math.abs(x-SC.px)<58){const by=baseY(SC.px);if(y>by-48&&y<by+3)return 'bunker'}
   if(r==='yard'){if(y<=144||y>=360)return null;if(y>230&&[260,640,1020].some(c=>Math.abs(x-c)<70))return null;return 'metal'}
   return null}
-function wallMark(x,y,big){const m=wallAt(x,y);if(!m)return false;if(G.marksFor!==SC.name){G.marks=[];G.marksFor=SC.name}
-  if(big&&SC.room==='hq')return false;   // the terminal already blows real holes (hqBlast)
-  G.marks.push({x,y,big,m,s:1+Math.floor(Math.random()*99999)});
+// an RPG cracks and chips a wall; a 2nd hit near the same spot breaks more away; the 3rd breaks a hole through: BUNKER BUSTER +1000
+function wallMark(x,y,big){let m=wallAt(x,y);if(!m)return false;if(G.marksFor!==SC.name){G.marks=[];G.marksFor=SC.name}
+  const sz=m==='bunker'?.42:1;if(m==='bunker')m='wood';
+  if(big){const q=G.marks.find(o=>o.big&&o.m===m&&Math.hypot(o.x-x,o.y-y)<46*sz);
+    if(q&&q.lv<3){q.lv++;q.x=(q.x*2+x)/3;q.y=(q.y*2+y)/3;q.s=1+Math.floor(Math.random()*99999);
+      if(q.lv===3){G.busts=(G.busts||0)+1;G.score+=1000;G.levelScore+=1000;floatText(q.x,q.y-40*sz-20,'BUNKER BUSTER +1000','#ffd36b');msg('BUNKER BUSTER — you broke right through!  +1000','#ffd36b');G.shake=1;
+        if(SC.room==='hq')try{hqBlast(q.x,q.y)}catch(e){}}
+      else floatText(q.x,q.y-40*sz-14,'WALL BREAKING — 1 more!','#ffcf9a')}
+    else if(!q){G.marks.push({x,y,big,m,sz,lv:1,s:1+Math.floor(Math.random()*99999)});floatText(x,y-40*sz-14,'WALL CRACKED','#e8d2b0')}}
+  else G.marks.push({x,y,big,m,sz,s:1+Math.floor(Math.random()*99999)});
   if(G.marks.length>180){const i=G.marks.findIndex(q=>!q.big);G.marks.splice(i<0?0:i,1)}
   if(big)for(let i=0;i<18;i++)G.parts.push({x:x+(R()-.5)*30,y:y+(R()-.5)*20,vx:(R()-.5)*160,vy:-R()*120,g:260,life:.8+R()*.6,max:1.4,r:2+R()*3,grow:0,rgb:m==='stone'?'150,120,95':m==='metal'?'90,92,90':'140,100,60'});
   return true}
-function drawMarks(){if(!G||!G.marks||G.marksFor!==SC.name)return;
-  for(const q of G.marks){let sd=q.s;const rn=()=>{sd=(sd*9301+49297)%233280;return sd/233280};const {x,y}=q;ctx.save();
+function drawMarks(onFg){if(!G||!G.marks||G.marksFor!==SC.name)return;
+  for(const q of G.marks){if(!!onFg!==(q.sz<1))continue;let sd=q.s;const rn=()=>{sd=(sd*9301+49297)%233280;return sd/233280};const {x,y}=q;ctx.save();if(q.sz&&q.sz!==1){const bx=SC.px,by=baseY(bx);ctx.beginPath();ctx.rect(bx-50,by-34,100,34);ctx.rect(bx-56,by-44,112,19);ctx.clip();ctx.translate(x,y);ctx.scale(q.sz,q.sz);ctx.translate(-x,-y)}
     if(!q.big){// bullet hole
       if(q.m==='stone'){ctx.fillStyle='rgba(236,228,210,.55)';ctx.beginPath();for(let i=0;i<8;i++){const a=i/8*Math.PI*2,r=4+rn()*3;ctx.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}ctx.fill();
         ctx.strokeStyle='rgba(40,30,20,.4)';ctx.lineWidth=.8;for(let i=0;i<3;i++){const a=rn()*Math.PI*2,l=5+rn()*7;ctx.beginPath();ctx.moveTo(x+Math.cos(a)*3,y+Math.sin(a)*3);ctx.lineTo(x+Math.cos(a+.3)*l*.6,y+Math.sin(a+.3)*l*.6);ctx.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);ctx.stroke()}}
       else if(q.m==='metal'){ctx.fillStyle='rgba(205,210,214,.55)';circ(ctx,x,y,3.4);ctx.fillStyle='rgba(0,0,0,.3)';circ(ctx,x+.8,y+.8,2.6)}
       else{ctx.fillStyle='rgba(225,185,135,.6)';ctx.beginPath();ctx.ellipse(x,y,4.5,2.4,rn()*.6-.3,0,Math.PI*2);ctx.fill()}
       ctx.fillStyle='#17120e';circ(ctx,x,y,2.1);ctx.fillStyle='#000';circ(ctx,x+.3,y+.3,1.1)}
-    else{// RPG: scorch, then a broken hole in the wall
+    else if((q.lv||3)<3){// RPG, 1st/2nd hit: scorch, chipped-off surface and cracks, no hole yet
+      const L=q.lv,R0=(30+rn()*12)*(L>1?1:.8),sg=ctx.createRadialGradient(x,y,R0*.2,x,y,R0*(L>1?2:1.6));sg.addColorStop(0,`rgba(20,14,8,${L>1?.5:.35})`);sg.addColorStop(1,'rgba(20,14,8,0)');ctx.fillStyle=sg;circ(ctx,x,y,R0*(L>1?2:1.6));
+      const blob=(rad,jag)=>{ctx.beginPath();for(let i=0;i<14;i++){const a=i/14*Math.PI*2,r=rad*(1-jag/2+rn()*jag);i?ctx.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r*.8):ctx.moveTo(x+Math.cos(a)*r,y+Math.sin(a)*r*.8)}ctx.closePath()};
+      const chip=q.m==='stone'?['#9a5a3c','rgba(236,226,206,.6)']:q.m==='metal'?['#3a3c3a','rgba(215,220,222,.55)']:['#c89a62','rgba(70,44,22,.7)'];
+      // chipped patch: the plaster/paint/bark is gone, showing brick, bare metal or pale splintered wood
+      blob(R0*(L>1?.62:.34),.7);ctx.fillStyle=chip[0];ctx.fill();ctx.strokeStyle=chip[1];ctx.lineWidth=1.4;ctx.stroke();
+      if(q.m==='stone'){ctx.save();blob(R0*(L>1?.62:.34),.7);ctx.clip();ctx.fillStyle='rgba(60,28,18,.6)';for(let yy=y-R0;yy<y+R0;yy+=6){ctx.fillRect(x-R0,yy,R0*2,1.2);const off=((yy-y)/6|0)%2?6:0;for(let xx=x-R0+off;xx<x+R0;xx+=12)ctx.fillRect(xx,yy,1.2,6)}ctx.restore()}
+      else if(q.m==='metal'){ctx.fillStyle='rgba(0,0,0,.35)';blob(R0*(L>1?.4:.2),.6);ctx.fill()}
+      else{ctx.strokeStyle='rgba(90,56,28,.8)';ctx.lineWidth=1;for(let i=0;i<(L>1?8:4);i++){const yy=y+(rn()-.5)*R0*.8;ctx.beginPath();ctx.moveTo(x-R0*.4,yy);ctx.lineTo(x+R0*.4,yy+(rn()-.5)*3);ctx.stroke()}}
+      if(L>1){ctx.fillStyle='rgba(16,10,6,.75)';blob(R0*.18,.8);ctx.fill()}
+      // cracks running out from the impact
+      ctx.strokeStyle=q.m==='metal'?'rgba(20,20,20,.55)':'rgba(30,20,12,.65)';ctx.lineWidth=q.m==='metal'?1.6:1.2;
+      for(let i=0;i<(L>1?11:6);i++){const a=rn()*Math.PI*2,l=R0*(L>1?1.3:.9)*(.6+rn()*.7);let px=x+Math.cos(a)*R0*.25,py=y+Math.sin(a)*R0*.2;ctx.beginPath();ctx.moveTo(px,py);
+        for(let k=1;k<=3;k++){const aa=a+(rn()-.5)*.7;px=x+Math.cos(aa)*l*k/3;py=y+Math.sin(aa)*l*k/3*.85;ctx.lineTo(px,py)}ctx.stroke();
+        if(L>1&&rn()<.5){ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px+Math.cos(a+1.1)*l*.3,py+Math.sin(a+1.1)*l*.25);ctx.stroke()}}
+      // loose chips around the edge
+      ctx.fillStyle=chip[1];for(let i=0;i<(L>1?12:7);i++){const a=rn()*Math.PI*2,r=R0*(.4+rn()*.6);ctx.fillRect(x+Math.cos(a)*r,y+Math.sin(a)*r*.8,1.5+rn()*3,1.5+rn()*2.5)}}
+    else{// RPG, 3rd hit on the same spot: scorch, then a broken hole in the wall
       const R0=30+rn()*12,sg=ctx.createRadialGradient(x,y,R0*.4,x,y,R0*2.3);sg.addColorStop(0,'rgba(20,14,8,.6)');sg.addColorStop(1,'rgba(20,14,8,0)');ctx.fillStyle=sg;circ(ctx,x,y,R0*2.3);
       const ring=(rad,jag)=>{const p=[];for(let i=0;i<22;i++){const a=i/22*Math.PI*2,r=rad*(1-jag/2+rn()*jag)*(i%2?1:.82);p.push([x+Math.cos(a)*r,y+Math.sin(a)*r*.85])}return p},
         fillP=(p,c)=>{ctx.fillStyle=c;ctx.beginPath();p.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.closePath();ctx.fill()};
