@@ -1017,6 +1017,7 @@ function buildFg(){const g=fgc;seed=29+SCENES.indexOf(SC)*13;g.setTransform(1,0,
   g.strokeStyle='rgba(30,28,24,.85)';g.lineWidth=1;
   for(let x=X0+10;x<X1;x+=42){const k=TK(x);if(k<.3)continue;const y=baseY(x)+48*k;g.beginPath();g.moveTo(x,y);g.lineTo(x,y-13*k);g.stroke()}
   g.beginPath();{let pen=false;for(let x=X0+10;x<X1;x+=7){const k=TK(x);if(k<.3){pen=false;continue}const y=baseY(x)+(38+((Math.round((x-X0)/7))%2?3:-3))*k;pen?g.lineTo(x,y):g.moveTo(x,y);pen=true}}g.stroke();
+  if(SC.bamboo){FBASE=mk(fg.width,fg.height);FBASE.getContext('2d').drawImage(fg,0,0)}else FBASE=null;
   if(SC.bamboo){// sharpened split-bamboo stake fence: rails, posts and a hedge of spikes pointing out at all angles
     const nt=SC.night?.42:1,c=(r,gg,bb,a)=>`rgba(${Math.round(r*nt)},${Math.round(gg*nt)},${Math.round(bb*nt)},${a})`,hgt=30,base=64;
     g.lineCap='round';
@@ -1067,7 +1068,7 @@ function buildFg(){const g=fgc;seed=29+SCENES.indexOf(SC)*13;g.setTransform(1,0,
     for(let i=0;i<40;i++){const x=X0+srnd()*(X1-X0);g.fillStyle='rgba(40,60,30,.5)';ell(g,x,T0+6,20+srnd()*40,4)}}
   for(let i=0;i<(SC.holes?60:22);i++){const x=-PADX+srnd()*(W+2*PADX),y=lerp(baseY(x)+70,HB-40,srnd());if(SC.river&&y>460)continue;if(SC.holes&&HOLES.some(([hx,hy])=>Math.abs(hx-x)<50&&y>hy-10&&y<hy+70))continue;{const ts=1.1+srnd()*.6,dd=srnd()<SC.dead;plant(g,x,y,ts*(SC.hq?1.4:1),dd);TREES.push({x,y,s:ts,layer:'fg',burnt:false,dead:dd})}}
 }
-let TREES=[],FENCE=[];
+let TREES=[],FENCE=[],FBASE=null;
 let TOWN=null;function buildScene(level){SC=SCENES[(level-1)%SCENES.length];buildNear();TOWN=SC.laiza?buildTown():null;TREES=[];FENCE=[];computeRing();makeSlots();BAMBOO=buildBamboo();buildBg();buildFg()}
 
 let PHOTO=null,PHOTO_BIG=null;
@@ -1721,6 +1722,26 @@ function makeGap(x,y){if(SC.nopost||x<-200||x>W+200||Math.abs(x-SC.px)<75)return
   c.strokeStyle='rgba(150,80,48,.8)';c.lineWidth=2;c.stroke(g.path);
   for(let i=0;i<26;i++){const rx=x+(R()-.5)*(R2-L+30),ry=by+12+R()*28;c.fillStyle=R()<.5?'#8a4628':'#6a3520';ell(c,rx,ry,2+R()*4,1.5+R()*2.5)}
   c.restore();if(!near.length)msg('You blew a gap in their wall','#ffd9a0')}
+// a stretch of the bamboo fence catches, chars and crumbles away to ash: the fence pixels are swapped for the slope underneath (FBASE) in ragged bites
+function updFenceBurn(dt){if(!G.fburn||!G.fburn.length||!FBASE)return;const nt=SC.night?.45:1,col=(r,g,b,a)=>`rgba(${Math.round(r*nt)},${Math.round(g*nt)},${Math.round(b*nt)},${a})`;
+  for(const b of G.fburn){if(b.t>4.2)continue;b.t+=dt;const u=Math.min(1,b.t/2.6),r=10+b.span*u;b.acc=(b.acc||0)+dt;if(b.acc<.05)continue;b.acc=0;
+    const c=fgc;c.save();c.setTransform(1,0,0,1,0,0);
+    // scorch just ahead of the flames: stakes blacken before they go
+    c.lineCap='round';for(let i=0;i<4;i++){const fx=b.x+(R()<.5?-1:1)*(r+R()*10),fy=baseY(fx)+lerp(40,64,R()),a=-Math.PI/2+(R()-.5)*1.8,L=6+R()*12;c.strokeStyle=col(30,22,15,.45+R()*.35);c.lineWidth=1.2+R()*1.2;c.beginPath();c.moveTo(fx+PADX,fy);c.lineTo(fx+PADX+Math.cos(a)*L,fy+Math.sin(a)*L);c.stroke()}
+    // bite the burnt part away: ragged blobs, denser near the middle
+    if(b.t<3.2){c.beginPath();for(let i=0;i<7;i++){const d=(R()+R()+R()-1.5)/1.5,fx=b.x+d*r,ed=1-Math.abs(fx-b.x)/(r+1),fy=baseY(fx)+lerp(24,66,R()),rr=(2+R()*6)*(.35+ed);c.moveTo(fx+PADX+rr,fy);c.arc(fx+PADX,fy,rr,0,Math.PI*2)}
+      c.save();c.clip();c.drawImage(FBASE,0,0);c.restore()}
+    c.restore();
+    // ash and embers drifting off
+    for(let i=0;i<2;i++){const fx=b.x+(R()-.5)*r*1.6,fy=baseY(fx)+40+(R()-.5)*20;
+      G.parts.push({x:fx,y:fy,vx:4+R()*10,vy:-10-R()*16,g:-3,life:2+R()*1.5,max:3.5,r:1+R()*1.6,grow:3,rgb:SC.night?'70,66,62':'150,144,136'});
+      if(b.t<2.8&&R()<.6)G.parts.push({x:fx,y:fy-6,vx:(R()-.5)*16,vy:-30-R()*30,g:-6,life:.8+R()*.6,max:1.4,r:1,grow:0,rgb:'255,'+(120+Math.floor(R()*80))+',50'})}
+    // once it has burnt out: a few black stumps and a grey ash line on the ground
+    if(b.t>3.2&&!b.done){b.done=1;c.save();c.lineCap='round';
+      for(let fx=b.x-b.span*.85;fx<b.x+b.span*.85;fx+=5+R()*9){const by=baseY(fx)+64;if(R()<.7){c.strokeStyle=col(30,22,16,.9);c.lineWidth=1.4+R()*1.4;c.beginPath();c.moveTo(fx,by);c.lineTo(fx+(R()-.5)*4,by-3-R()*9);c.stroke();
+          c.fillStyle=col(255,140,60,.5);if(R()<.25)circ(c,fx,by-2,1)}
+        const gr=88+R()*30;c.fillStyle=col(gr+6,gr,gr-10,.45);ell(c,fx+(R()-.5)*6,by+1,3+R()*5,1.2+R()*1.4)}
+      c.restore()}}}
 function updGaps(dt){if(G.surr&&G.surr.phase!=='over')return;
   if(G.gaps.length){G.walkT-=dt;
     if(G.walkT<=0&&!G.walkers.some(w=>!w.dead)){G.walkT=4+R()*7;
@@ -1790,8 +1811,7 @@ function burnAround(x,y){
     g.moveTo(t.x,t.y-20*s2);g.lineTo(t.x-12*s2,t.y-38*s2);g.moveTo(t.x,t.y-26*s2);g.lineTo(t.x+11*s2,t.y-44*s2);g.moveTo(t.x,t.y-30*s2);g.lineTo(t.x-1*s2,t.y-52*s2);g.stroke();
     G.fires.push({x:t.x,y:cy,w:16*t.s,t:0,dur:5+R()*3,big:t.s})}}
   if(SC.bamboo&&Math.abs(y-(baseY(x)+45))<45){
-    fgc.save();fgc.globalCompositeOperation='source-atop';
-    for(let fx=x-55;fx<=x+55;fx+=4){const fy=baseY(fx)+45;fgc.fillStyle='rgba(20,14,8,.8)';fgc.fillRect(fx-2,fy-24,4,40)}fgc.restore();
+    (G.fburn||(G.fburn=[])).push({x:x+(R()-.5)*10,t:0,span:44+R()*22,seed:R()*1000});
     for(let k=-2;k<=2;k++){const fx=x+k*22;G.fires.push({x:fx,y:baseY(fx)+38,w:10,t:0,dur:3.5+R()*2.5,big:.8})}}}
 function helmetFly(e){const g=geo(e);e.state='gone';G.decoysHit++;freeSlot(e,1.2);S.ting();
   G.parts.push({x:g.x,y:g.hy,vx:(R()-.5)*120,vy:-160,g:420,life:1,max:1,helmet:1,rot:0,vr:(R()-.5)*16});
@@ -2129,7 +2149,7 @@ function update(dt){T+=dt;if(DEMO)demoUpdate(dt);if(state!=='play'&&state!=='dyi
   G.cool-=dt;G.rpgReload-=dt;G.recoil=Math.max(0,G.recoil-dt*7);G.shake=Math.max(0,G.shake-dt);G.blurT=Math.max(0,(G.blurT||0)-dt);if(!G.endless&&!G.demo&&G.c.quota){if(G.kills>=G.c.quota&&!G.kf1){G.kf1=1;G.kflash=.35}if(G.kills>=Math.ceil(G.c.quota*1.5)&&!G.kf2){G.kf2=1;G.kflash=.5;G.score+=1000;G.levelScore+=1000;G.overkill=true;msg('150% KILLS — DOMINATING  +1000','#ffd36b')}}G.dustT=Math.max(0,(G.dustT||0)-dt);G.hurt=Math.max(0,G.hurt-dt*1.4);G.flash-=dt;
   if(G.reloading>0){G.reloading-=dt;if(false){}else if(G.reloading<=0){if(!G.mags||!G.mags.length){const n=Math.min(30-G.mag,G.reserve);G.mag+=n;G.reserve-=n}else{G.mags.sort((a,b)=>b-a);const take=G.mags.shift();if(G.mag>0)G.mags.push(G.mag);G.mag=take;syncRes()}}}
   slots.forEach(s=>s.cool-=dt);
-  G.flareCool-=dt;updSurrender(dt);updBird(dt);updHerd(dt);updAct(dt);if(G.ovt){G.duck=false;spaceHeld=false}updCreepers(dt);updGaps(dt);updSmoker(dt);
+  G.flareCool-=dt;updSurrender(dt);updBird(dt);updHerd(dt);updAct(dt);if(G.ovt){G.duck=false;spaceHeld=false}updCreepers(dt);updGaps(dt);updFenceBurn(dt);updSmoker(dt);
   if(G.train){G.spawnT=99;G.droneT=99;G.artyT=99;G.time=90;G.creepT=99;trainUpd(dt)}G.spawnT-=dt;if(G.spawnT<=0){G.spawnT=c.spawn*(.6+R()*.8);
     if((!SC.nopost||SC.holes||SC.jade||SC.station||SC.bridge||SC.rare||(SC.room&&!SC.mjy&&!SC.drive))&&G.enemies.filter(e=>e.state!=='dead'&&e.state!=='gone').length<c.maxActive)spawn()}
   G.pending=G.pending.filter(p=>{p.t-=dt;if(p.t<=0){spawn({slot:p.slot,type:p.angry?(R()<.35?'rpg':'soldier'):'soldier',quick:true});return false}return true});
