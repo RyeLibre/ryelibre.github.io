@@ -3598,7 +3598,7 @@ function draw(){setBlur();ctx.setTransform(sc*dpr,0,0,sc*dpr,0,0);
 }
 
 let ERR='';
-let FDT=1/60,PBV=null;function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;FDT=dt||1/60;{const pv=(state==='play'||state==='paused')&&G&&!G.demo?'':'none';if(PBV!==pv){PBV=pv;$('pBtn').style.display=pv}}
+let FDT=1/60,PBV=null;function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;FDT=dt||1/60;if(amb&&(state==='play'||state==='paused'||state==='dying'||(G&&G.train)))stopAmbience();{const pv=(state==='play'||state==='paused')&&G&&!G.demo?'':'none';if(PBV!==pv){PBV=pv;$('pBtn').style.display=pv}}
   try{update(dt);
     if(G){if(G.parts.length>700)G.parts.splice(0,G.parts.length-700);if(G.nparts.length>300)G.nparts.splice(0,G.nparts.length-300);if(G.smk&&G.smk.length>(G.demo?900:170))G.smk.splice(0,G.smk.length-(G.demo?900:170))}
     draw()}catch(e){ERR=(e&&e.message)||String(e);try{ctx.setTransform(sc*dpr,0,0,sc*dpr,0,0)}catch(x){}}
