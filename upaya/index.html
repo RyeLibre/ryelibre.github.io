@@ -104,6 +104,14 @@ dialog{border:0;border-radius:18px;padding:0;max-width:520px;width:calc(100% - 3
 dialog::backdrop{background:#0b1230aa}
 dialog form{padding:22px}
 .dhead{display:flex;justify-content:space-between;gap:10px;margin-bottom:14px}
+#callbox{position:fixed;inset:0;z-index:60;background:#0b1230;display:flex;flex-direction:column}
+#callbox[hidden],#ring[hidden]{display:none}
+#vRemote{flex:1;width:100%;min-height:0;object-fit:contain;background:#000}
+#vLocal{position:absolute;right:14px;top:14px;width:clamp(110px,22vw,220px);aspect-ratio:4/3;object-fit:cover;border-radius:12px;border:2px solid #fff;background:#222;transform:scaleX(-1)}
+.callbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;padding:12px;background:var(--blue);color:#fff}
+.callbar #callState{flex-basis:100%;text-align:center;font-size:14px;opacity:.9}
+.callbar a{color:#fff;font-size:14px;padding:10px}
+#ring{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:55;background:var(--blue);color:#fff;border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;box-shadow:0 12px 40px #0006;max-width:calc(100vw - 24px)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#14193a;color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;display:none;z-index:50;max-width:90vw}
 foot,footer{display:block;background:var(--blue2);color:#dfe5f7;font-size:14px}
 html{scroll-padding-top:20px}
@@ -116,7 +124,7 @@ html{scroll-padding-top:20px}
 <header class="top">
   <nav class="nav" aria-label="Main">
     <img src="logo.png" alt="International Network of Engaged Buddhists"><span class="brand">Upāya Skill Share<small>skillful means, shared</small></span>
-    <div class="links"><a href="#find">Search skills</a><a href="#requests">My hours</a><a href="#profile">My profile</a><a href="#how">How it works</a></div>
+    <div class="links"><a href="#find">Search skills</a><a href="#requests">Hours</a><a href="#profile">Profile</a><a href="#how">How it works</a></div>
   </nav>
   <div class="band" style="padding-top:12px">
     <div class="wrap hero">
@@ -151,7 +159,7 @@ html{scroll-padding-top:20px}
 </div></section>
 
 <section class="band" id="requests" style="background:var(--card);border-block:1px solid var(--line)"><div class="wrap">
-  <h2>My hours</h2>
+  <h2>Hours</h2>
   <div class="ledger" id="ledger"></div>
   <div class="two">
     <div><h3>Asked of me</h3><div id="inbox"><p class="status">Nothing yet.</p></div></div>
@@ -160,7 +168,7 @@ html{scroll-padding-top:20px}
 </div></section>
 
 <section class="band" id="profile"><div class="wrap" style="max-width:760px">
-  <h2>My profile</h2>
+  <h2>Profile</h2>
   <p class="status" id="pnote">Add your skills, languages and the places you know. No login needed. Your profile is public; your contact details are shown only to members.</p>
   <form id="pform" class="panel">
     <label class="fld"><span>Your name</span><input id="pName" required maxlength="60" autocomplete="name"></label>
@@ -197,6 +205,9 @@ html{scroll-padding-top:20px}
   <p class="hint" style="margin:0 0 14px">They can accept or decline. You pledge to give 2 hours back to the network.</p>
   <button class="btn coral" id="rSend" value="send">Send request</button>
 </form></dialog>
+<div id="ring" role="alertdialog" aria-live="assertive" hidden><strong id="ringTxt"></strong><button class="btn coral" type="button" id="ringYes">Answer</button><button class="btn alt" type="button" id="ringNo">Decline</button></div>
+<div id="callbox" hidden role="dialog" aria-label="Video call"><video id="vRemote" autoplay playsinline></video><video id="vLocal" autoplay playsinline muted></video>
+  <div class="callbar"><span id="callState">Connecting…</span><button class="btn alt" type="button" id="cMic">Mute</button><button class="btn alt" type="button" id="cCam">Camera off</button><a id="cJitsi" href="#" target="_blank" rel="noopener">Can't connect? Open in Jitsi</a><button class="btn coral" type="button" id="cEnd">Hang up</button></div></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="firebase-config.js?v=20261124"></script>
@@ -315,7 +326,7 @@ function renderReq(){
   const nm=id=>st.members[id]?.name||"A member";
   const row=(a,inbox)=>{const acts=inbox?(a.status==="waiting"?`<button class="btn" data-rep="accepted" data-rid="${esc(a.rid)}">Accept</button><button class="btn alt" data-rep="declined" data-rid="${esc(a.rid)}">Decline</button>`:a.status==="accepted"?`<button class="btn coral" data-rep="done" data-rid="${esc(a.rid)}">Mark 2 hours given</button>`:""):(a.status==="waiting"?`<button class="btn alt" data-cancel="${esc(a.rid)}">Withdraw</button>`:"");
     const contact=a.status==="accepted"||a.status==="done"?(st.contacts[inbox?a.from:a.to]?.contact||""):"";
-    return `<div class="req"><div class="row"><strong>${esc(inbox?nm(a.from):nm(a.to))}</strong><span class="st ${esc(a.status)}">${esc(a.status)}</span><span class="lbl">${esc(a.topic)} · ${esc(new Date(a.at).toLocaleDateString())}</span></div><div>${esc(a.msg)}</div>${contact?`<div class="lbl">Reach them: ${esc(contact)}</div>`:""}${acts?`<div class="row">${acts}</div>`:""}</div>`};
+    return `<div class="req"><div class="row"><strong>${esc(inbox?nm(a.from):nm(a.to))}</strong><span class="st ${esc(a.status)}">${esc(a.status)}</span><span class="lbl">${esc(a.topic)} · ${esc(new Date(a.at).toLocaleDateString())}</span></div><div>${esc(a.msg)}</div>${contact?`<div class="lbl">Reach them: ${esc(contact)}</div>`:""}${(acts||a.status==="accepted")?`<div class="row">${a.status==="accepted"?`<button class="btn" data-call="${esc(a.rid)}">Video call</button>`:""}${acts}</div>`:""}</div>`};
   $("#inbox").innerHTML=inb.length?inb.sort((a,b)=>b.at-a.at).map(a=>row(a,true)).join(""):`<p class="status">No one has asked you yet.</p>`;
   $("#outbox").innerHTML=out.length?out.sort((a,b)=>b.at-a.at).map(a=>row(a,false)).join(""):`<p class="status">Find someone above and ask for 2 hours.</p>`;
 }
@@ -341,7 +352,7 @@ $("#rform").addEventListener("submit",async e=>{
   if(e.submitter?.value!=="send")return;e.preventDefault();if(!$("#rMsg").value.trim())return;
   const list=[...(st.asks[me]?.list||[])];
   list.push({rid:Date.now().toString(36)+Math.random().toString(36).slice(2,6),to:askTo,topic:$("#rTopic").value,msg:$("#rMsg").value.trim(),at:Date.now()});
-  try{$("#rSend").disabled=true;await write("asks/"+me,{list:list.slice(-60)});$("#dlg").close();toast("Request sent. Watch My hours for their reply.")}catch(err){fail(err)}finally{$("#rSend").disabled=false}
+  try{$("#rSend").disabled=true;await write("asks/"+me,{list:list.slice(-60)});$("#dlg").close();toast("Request sent. Watch Hours for their reply.")}catch(err){fail(err)}finally{$("#rSend").disabled=false}
 });
 
 /* profile form */
@@ -372,10 +383,52 @@ $("#pcopy").onclick=async()=>{try{await navigator.clipboard.writeText($("#plink"
 const subs={};
 function sub(name,priv){if(subs[name])return;subs[name]=1;
   fb.onSnapshot(fb.collection(fdb,name),s=>{const o={};for(const d of s.docs)o[d.id]=d.data();st[name]=o;
-    if(priv)st.priv=true;
+    if(priv){st.priv=true;watchCalls()}
     if(name==="members"){st.loaded=true;clearTimeout(timer);if(o[me]||st.loaded)fillForm();if(o[me])showLink()}
     render()},err=>{subs[name]=0;if(!priv){clearTimeout(timer);st.loaded=true;$("#status").textContent="The directory couldn't be reached. Reload the page to try again."}})}
 function subPriv(){["contacts","asks","replies"].forEach(n=>sub(n,true))}
+/* video calls: WebRTC, Firebase passes the connection details */
+const ICE={iceServers:[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302"]}]};
+let call=null;const watched={};let ringing=null;
+function callAsk(rid){return allAsks().find(a=>a.rid===rid)}
+function watchCalls(){if(!fb||!me)return;for(const a of allAsks()){if(a.status!=="accepted"||(a.from!==me&&a.to!==me)||watched[a.rid])continue;watched[a.rid]=1;
+  fb.onSnapshot(fb.doc(fdb,"calls/"+a.rid),s=>{const d=s.exists()?s.data():null;
+    if(d&&d.status==="ringing"&&d.from!==me&&!call&&Date.now()-d.at<70000){ringing={rid:a.rid,d};$("#ringTxt").textContent=(st.members[d.from]?.name||"A member")+" is calling you";$("#ring").hidden=false;document.title="Incoming call · Upāya"}
+    else if(ringing&&ringing.rid===a.rid){ringing=null;$("#ring").hidden=true;document.title="Upāya Skill Share"}},()=>{watched[a.rid]=0})}}
+async function media(){try{return await navigator.mediaDevices.getUserMedia({video:true,audio:true})}catch(e){return await navigator.mediaDevices.getUserMedia({audio:true})}}
+function setupPC(rid,sid,side){const pc=new RTCPeerConnection(ICE),pend=[];
+  pc.ontrack=e=>{$("#vRemote").srcObject=e.streams[0]};
+  pc.onicecandidate=e=>{if(e.candidate)fb.addDoc(fb.collection(fdb,"calls/"+rid+"/cands"),{sid,side,c:e.candidate.toJSON()}).catch(()=>{})};
+  pc.onconnectionstatechange=()=>{const s=pc.connectionState;$("#callState").textContent=s==="connected"?"Connected":s==="failed"?"Couldn't connect on this network. Try Open in Jitsi.":s==="disconnected"?"Connection lost…":"Connecting…"};
+  const other=side==="o"?"a":"o";
+  const u=fb.onSnapshot(fb.query(fb.collection(fdb,"calls/"+rid+"/cands"),fb.where("sid","==",sid)),s=>{for(const ch of s.docChanges()){const x=ch.doc.data();if(ch.type!=="added"||x.side!==other)continue;pc.remoteDescription?pc.addIceCandidate(x.c).catch(()=>{}):pend.push(x.c)}});
+  return {pc,pend,unsubs:[u]}}
+function openBox(rid,other){$("#callbox").hidden=false;$("#callState").textContent="Calling "+(st.members[other]?.name||"")+"…";$("#cJitsi").href="https://meet.jit.si/Upaya-"+encodeURIComponent(rid);$("#cMic").textContent="Mute";$("#cCam").textContent="Camera off"}
+async function startCall(rid){const a=callAsk(rid);if(!a||call)return;const other=a.from===me?a.to:a.from,sid=randCode();
+  openBox(rid,other);let local;try{local=await media()}catch(e){$("#callbox").hidden=true;return toast("Allow camera or microphone to make a call.")}
+  const c=setupPC(rid,sid,"o");call={rid,sid,local,...c};$("#vLocal").srcObject=local;local.getTracks().forEach(t=>c.pc.addTrack(t,local));
+  const off=await c.pc.createOffer();await c.pc.setLocalDescription(off);
+  await fb.setDoc(fb.doc(fdb,"calls/"+rid),{from:me,to:other,sid,offer:{type:off.type,sdp:off.sdp},answer:null,status:"ringing",at:Date.now()});
+  call.timer=setTimeout(()=>{if(call&&call.sid===sid&&!c.pc.remoteDescription){endCall(true);toast("No answer. Try again later or send a message.")}},60000);
+  call.unsubs.push(fb.onSnapshot(fb.doc(fdb,"calls/"+rid),async s=>{const d=s.data();if(!d||d.sid!==sid||!call)return;
+    if(d.answer&&!c.pc.remoteDescription){await c.pc.setRemoteDescription(d.answer);c.pend.splice(0).forEach(x=>c.pc.addIceCandidate(x).catch(()=>{}))}
+    if(d.status==="declined"){endCall(false);toast("They can't take the call right now.")}else if(d.status==="ended")endCall(false)}))}
+async function answerCall(){if(!ringing||call)return;const {rid,d}=ringing;ringing=null;$("#ring").hidden=true;document.title="Upāya Skill Share";
+  openBox(rid,d.from);let local;try{local=await media()}catch(e){$("#callbox").hidden=true;return toast("Allow camera or microphone to answer.")}
+  const c=setupPC(rid,d.sid,"a");call={rid,sid:d.sid,local,...c};$("#vLocal").srcObject=local;local.getTracks().forEach(t=>c.pc.addTrack(t,local));
+  await c.pc.setRemoteDescription(d.offer);c.pend.splice(0).forEach(x=>c.pc.addIceCandidate(x).catch(()=>{}));
+  const ans=await c.pc.createAnswer();await c.pc.setLocalDescription(ans);
+  await fb.updateDoc(fb.doc(fdb,"calls/"+rid),{answer:{type:ans.type,sdp:ans.sdp},status:"live"});
+  call.unsubs.push(fb.onSnapshot(fb.doc(fdb,"calls/"+rid),s=>{const x=s.data();if(call&&x&&x.sid===d.sid&&x.status==="ended")endCall(false)}))}
+async function endCall(notify){if(!call)return;const c=call;call=null;clearTimeout(c.timer);c.unsubs.forEach(u=>u());c.local?.getTracks().forEach(t=>t.stop());try{c.pc.close()}catch(e){}
+  $("#vRemote").srcObject=null;$("#vLocal").srcObject=null;$("#callbox").hidden=true;
+  if(notify)try{await fb.updateDoc(fb.doc(fdb,"calls/"+c.rid),{status:"ended"})}catch(e){}}
+$("#cEnd").onclick=()=>endCall(true);
+$("#cMic").onclick=()=>{const t=call?.local.getAudioTracks()[0];if(!t)return;t.enabled=!t.enabled;$("#cMic").textContent=t.enabled?"Mute":"Unmute"};
+$("#cCam").onclick=()=>{const t=call?.local.getVideoTracks()[0];if(!t)return;t.enabled=!t.enabled;$("#cCam").textContent=t.enabled?"Camera off":"Camera on"};
+$("#ringYes").onclick=()=>answerCall().catch(()=>{endCall(false);toast("The call couldn't start.")});
+$("#ringNo").onclick=async()=>{const r=ringing;ringing=null;$("#ring").hidden=true;document.title="Upāya Skill Share";if(r)try{await fb.updateDoc(fb.doc(fdb,"calls/"+r.rid),{status:"declined"})}catch(e){}};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-call]");if(b)startCall(b.dataset.call).catch(()=>{endCall(false);toast("The call couldn't start. Try Open in Jitsi.")})});
 let timer=0;
 render();
 (async()=>{

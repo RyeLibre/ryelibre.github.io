@@ -28,6 +28,20 @@ service cloud.firestore {
             || get(/databases/$(database)/documents/links/$(request.resource.data.code)).data.member == request.resource.data.member);
     }
 
+    // Video calls: only the two people in the call can see or change it.
+    function inCall(d) { return canAct(d.from) || canAct(d.to); }
+    match /calls/{rid} {
+      allow read: if isMember() && (resource == null || inCall(resource.data));
+      allow create: if inCall(request.resource.data);
+      allow update: if inCall(resource.data) && inCall(request.resource.data)
+        && ((request.resource.data.from == resource.data.from && request.resource.data.to == resource.data.to)
+         || (request.resource.data.from == resource.data.to && request.resource.data.to == resource.data.from));
+      allow delete: if inCall(resource.data);
+      match /cands/{cid} {
+        allow read, create: if signedIn() && inCall(get(/databases/$(database)/documents/calls/$(rid)).data);
+      }
+    }
+
     // Private edit links: readable only by exact code, never listed.
     match /links/{code} {
       allow get: if signedIn();
