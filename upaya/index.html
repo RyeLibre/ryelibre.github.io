@@ -73,6 +73,7 @@ textarea{min-height:90px;resize:vertical;width:100%}
 .vouch[aria-pressed=true]{background:var(--coral);border-color:var(--coral);color:#fff}
 .tags{display:flex;gap:6px;flex-wrap:wrap}
 .tag{font-size:13px;background:var(--chip);border-radius:99px;padding:3px 10px}
+.tag.hire{background:light-dark(#e1f3e8,#1f4030);font-weight:600;align-self:flex-start}
 .tag.place{background:light-dark(#fde4e0,#4a2630)}
 .btn{border:0;background:var(--blue);color:#fff;font:inherit;font-weight:700;padding:12px 18px;border-radius:12px;cursor:pointer;min-height:44px}
 .btn.alt{background:var(--chip);color:var(--ink)}.btn.coral{background:var(--coral)}
@@ -179,6 +180,7 @@ html{scroll-padding-top:20px}
     <div class="fld"><span>Skills</span><span class="hint">Choose a category, then describe what you can help with.</span><div id="skills"></div><button type="button" class="btn alt" id="addSkill" style="align-self:start">Add a skill</button></div>
     <div class="fld"><span>Places people can ask me about</span><span class="hint">Regions, cities or communities you know well, such as Hokkaido or Kachin State.</span><div class="taginput" id="tKnow"></div></div>
     <label class="pledge"><input type="checkbox" id="pPledge" required><span><strong>I will give 2 hours</strong> to members who ask, when I can. My profile shows how often I respond with help.</span></label>
+    <label class="pledge" style="margin-top:10px"><input type="checkbox" id="pHire"><span><strong>Potentially available for project completion</strong>: open to paid work to see a project through, after the 2 hours.</span></label>
     <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap"><button class="btn" id="psave">Save profile</button><button class="btn alt" type="button" id="pdel" hidden>Remove my profile</button></div>
   </form>
   <div id="linkbox" class="panel" hidden style="margin-top:16px"><h3>Your private edit link</h3><p class="hint" style="color:var(--mute);margin:6px 0 10px">This browser remembers you. To edit your profile on another phone or computer, open this link there. Keep it private: anyone with it can edit your profile.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="plink" readonly style="flex:1;min-width:220px" aria-label="Private edit link"><button class="btn" type="button" id="pcopy">Copy</button></div></div>
@@ -258,7 +260,7 @@ function card(m,vm,ex){
   const langs=(m.langs||[]).map(l=>`<span class="tag">${esc(l)}</span>`).join("");
   const kn=(m.knows||[]).map(l=>`<span class="tag place">${esc(l)}</span>`).join("");
   const btn=ex?`<button class="btn" type="button" disabled>Ask for 2 hours</button>`:m.id===me?`<a class="btn alt" href="#profile" style="text-align:center;text-decoration:none">Edit my profile</a>`:`<button class="btn" type="button" data-ask="${esc(m.id)}">Ask for 2 hours</button>`;
-  return `<article class="card${ex?" ex":""}"><div class="who"><div class="av" aria-hidden="true">${initials(m.name)}</div><div><strong>${esc(m.name)}</strong><small>${esc(m.place||"Location not set")}</small></div></div>${ex?"":helpLine(m.id)}
+  return `<article class="card${ex?" ex":""}"><div class="who"><div class="av" aria-hidden="true">${initials(m.name)}</div><div><strong>${esc(m.name)}</strong><small>${esc(m.place||"Location not set")}</small></div></div>${ex?"":helpLine(m.id)}${m.hire?`<span class="tag hire">Potentially available for project completion</span>`:""}
   ${m.bio?`<p class="bio">${esc(m.bio)}</p>`:""}${sk?`<ul class="skills">${sk}</ul>`:""}
   ${langs?`<p class="lbl">Speaks</p><div class="tags">${langs}</div>`:""}${kn?`<p class="lbl">Ask me about</p><div class="tags">${kn}</div>`:""}${btn}</article>`;
 }
@@ -364,12 +366,12 @@ function skillRow(s={cat:CATS[0],text:""}){const d=document.createElement("div")
 $("#addSkill").onclick=()=>skillRow();
 let formFilled=false;
 function fillForm(){const m=st.members[me];if(formFilled)return;formFilled=true;$("#skills").innerHTML="";
-  if(m){$("#pName").value=m.name||"";$("#pPlace").value=m.place||"";$("#pBio").value=m.bio||"";$("#pContact").value=st.contacts[me]?.contact||"";$("#pPledge").checked=!!m.pledge;tLang.set(m.langs);tKnow.set(m.knows);(m.skills||[]).forEach(skillRow);$("#pdel").hidden=false;$("#psave").textContent="Update profile"}
+  if(m){$("#pName").value=m.name||"";$("#pPlace").value=m.place||"";$("#pBio").value=m.bio||"";$("#pContact").value=st.contacts[me]?.contact||"";$("#pPledge").checked=!!m.pledge;$("#pHire").checked=!!m.hire;tLang.set(m.langs);tKnow.set(m.knows);(m.skills||[]).forEach(skillRow);$("#pdel").hidden=false;$("#psave").textContent="Update profile"}
   if(!$("#skills").children.length)skillRow()}
 $("#pform").addEventListener("submit",async e=>{e.preventDefault();
   const skills=[...$("#skills").children].map(r=>({cat:r.querySelector("select").value,text:r.querySelector("input").value.trim()})).filter(s=>s.text).slice(0,15);
   const place=$("#pPlace").value.trim(),k=gazKey(place);
-  const doc={name:$("#pName").value.trim(),place:k||place,bio:$("#pBio").value.trim(),langs:tLang.vals,knows:tKnow.vals.map(v=>gazKey(v)||v),skills,pledge:$("#pPledge").checked,joined:st.members[me]?.joined||Date.now()};
+  const doc={name:$("#pName").value.trim(),place:k||place,bio:$("#pBio").value.trim(),langs:tLang.vals,knows:tKnow.vals.map(v=>gazKey(v)||v),skills,pledge:$("#pPledge").checked,hire:$("#pHire").checked,joined:st.members[me]?.joined||Date.now()};
   try{$("#psave").disabled=true;await write("members/"+me,doc);await write("contacts/"+me,{contact:$("#pContact").value.trim()});
     if(!myCode){const code=randCode();await write("links/"+code,{member:me});if(me===uid)await write("devices/"+uid,{member:me,code});myCode=code}
     showLink();subPriv();toast("Profile saved. Welcome to the network.");$("#pdel").hidden=false;$("#psave").textContent="Update profile"}catch(err){fail(err)}finally{$("#psave").disabled=false}});
