@@ -28,7 +28,7 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.9'
+          gradle-version: '8.13'
 
       - name: Put the latest game into the app
         run: cp games/hilltop-firefight/index.html games/hilltop-firefight/android/app/src/main/assets/index.html
@@ -36,6 +36,30 @@ jobs:
       - name: Build the APK
         working-directory: games/hilltop-firefight/android
         run: gradle assembleDebug --no-daemon
+
+      # Google Play takes an Android App Bundle (.aab) signed with your upload key.
+      # Add four repository secrets to sign it: HF_UPLOAD_KEYSTORE_B64 (the .jks file, base64),
+      # HF_UPLOAD_STORE_PASSWORD, HF_UPLOAD_KEY_ALIAS and HF_UPLOAD_KEY_PASSWORD.
+      # Without them the bundle is still built, but unsigned (Play will not accept it).
+      - name: Build the Play bundle (AAB)
+        working-directory: games/hilltop-firefight/android
+        env:
+          KS_B64: ${{ secrets.HF_UPLOAD_KEYSTORE_B64 }}
+          HF_UPLOAD_STORE_PASSWORD: ${{ secrets.HF_UPLOAD_STORE_PASSWORD }}
+          HF_UPLOAD_KEY_ALIAS: ${{ secrets.HF_UPLOAD_KEY_ALIAS }}
+          HF_UPLOAD_KEY_PASSWORD: ${{ secrets.HF_UPLOAD_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+            export HF_UPLOAD_KEYSTORE="$RUNNER_TEMP/upload.jks"
+            echo "Signing the bundle with the upload key from secrets."
+          else
+            echo "::warning::No upload key secrets set, so the Play bundle is unsigned."
+          fi
+          gradle bundleRelease --no-daemon
+          rm -f "$RUNNER_TEMP/upload.jks"
+          mkdir -p ../../../scan-aab
+          cp app/build/outputs/bundle/release/app-release.aab ../../../scan-aab/HilltopFirefight.aab
 
       - name: Virus scan (ClamAV, fresh signatures)
         run: |
@@ -46,6 +70,7 @@ jobs:
           mkdir -p scan
           cp games/hilltop-firefight/android/app/build/outputs/apk/debug/app-debug.apk scan/HilltopFirefight.apk
           cp games/hilltop-firefight/index.html scan/index.html
+          cp scan-aab/HilltopFirefight.aab scan/HilltopFirefight.aab
           {
             echo "Hilltop Firefight — virus scan report"
             echo "Date (UTC): $(date -u '+%Y-%m-%d %H:%M')"
@@ -53,13 +78,14 @@ jobs:
             echo "Commit: ${GITHUB_SHA}"
             echo
             echo "SHA-256:"
-            (cd scan && sha256sum HilltopFirefight.apk index.html)
+            (cd scan && sha256sum HilltopFirefight.apk HilltopFirefight.aab index.html)
             echo
             clamscan -r --scan-archive=yes --alert-broken=no scan
           } | tee scan-report.txt
           grep -q "Infected files: 0" scan-report.txt
 
       - name: Add the APK and scan report to the folder
+        if: github.ref == 'refs/heads/main'
         run: |
           mkdir -p games/hilltop-firefight/download
           cp scan/HilltopFirefight.apk games/hilltop-firefight/download/HilltopFirefight.apk
@@ -77,3 +103,8 @@ jobs:
           path: |
             scan/HilltopFirefight.apk
             scan-report.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HilltopFirefight-play-bundle
+          path: scan-aab/HilltopFirefight.aab

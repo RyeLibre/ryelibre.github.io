@@ -16,4 +16,4 @@ A front-line shooting game: a Kachin Independence Army post against a Burma Army
 | RPG | Right-click or F | RPG |
 | Reload | R, or shoot the reload target | RELOAD, or tap the target |
 
-The APK is signed with a debug key (it is meant for sideloading, not the Play Store).
+The APK is signed with a debug key (it is meant for sideloading). For Google Play, the same build also makes an Android App Bundle (.aab); see `play-store/README.md` for signing it, the store listing, graphics, content rating and Data safety answers.

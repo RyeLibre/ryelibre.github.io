@@ -1,14 +1,35 @@
 plugins { id 'com.android.application' }
+
+// Release signing for Google Play. The upload key never lives in this public repo:
+// the CI workflow writes it from repository secrets into a temporary file and passes
+// these four values as environment variables. Without them, the bundle is built unsigned.
+def ks = System.getenv('HF_UPLOAD_KEYSTORE')
+
 android {
     namespace 'net.ryelibre.hilltop'
-    compileSdk 34
+    compileSdk 36
     defaultConfig {
         applicationId 'net.ryelibre.hilltop'
         minSdk 24
-        targetSdk 34
-        versionCode 1
-        versionName '1.0'
+        targetSdk 36
+        versionCode 2
+        versionName '1.1'
     }
-    buildTypes { release { minifyEnabled false } }
+    signingConfigs {
+        if (ks) {
+            upload {
+                storeFile file(ks)
+                storePassword System.getenv('HF_UPLOAD_STORE_PASSWORD')
+                keyAlias System.getenv('HF_UPLOAD_KEY_ALIAS')
+                keyPassword System.getenv('HF_UPLOAD_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (ks) signingConfig signingConfigs.upload
+        }
+    }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
